@@ -29,7 +29,14 @@ fi
 
 "$wp_bin" i18n make-mo languages
 "$wp_bin" i18n make-php languages
-"$wp_bin" i18n make-json languages --no-purge --pretty-print
+# Older WP-CLI removes the script strings from the PO unless told not to; current WP-CLI keeps them and
+# rejects the option, so it is only passed where it still exists.
+make_json_help="$("$wp_bin" help i18n make-json 2>&1 || true)"
+if [[ "$make_json_help" == *purge* ]]; then
+	"$wp_bin" i18n make-json languages --no-purge --pretty-print
+else
+	"$wp_bin" i18n make-json languages --pretty-print
+fi
 
 echo "Translation files updated."
 ls -1 languages
