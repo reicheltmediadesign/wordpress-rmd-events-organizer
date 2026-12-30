@@ -9,6 +9,7 @@ A lean WordPress plugin for events and market dates: enter dates once, show them
 - **Market dates.** A second kind of event for markets where your business has a stall: first and last day, the same opening hours every day, the position of your stall, a link to the organiser. Listed together with events or on their own ("Find us here").
 - **Locations** with address, reusable across events. A new location can be typed directly into the event form.
 - **Categories with colours and tags** to filter lists and calendars.
+- **Contact link per date**: "Enquire about this date" opens your contact page with the name and date of the event filled into a form field of your choice (e.g. Contact Form 7).
 - **Calendar downloads** (.ics) for upcoming dates and schema.org structured data for search engines.
 - **Import.** Creates many events or market dates at once, from a table (CSV) or from a list of dates pasted as text, with a preview before anything is written.
 - **Import from Events Manager.** Copies events, series, locations, categories and tags, even when that plugin has already been deleted, and changes its shortcodes, blocks, widgets and menu items to those of this plugin. Every step can be undone; removing the old data at the end is optional.
@@ -63,7 +64,7 @@ Every block comes in three looks. Choose one under **Styles** in the block sideb
 | `group` | `month` or `year`: adds headings | – |
 | `show` | `date`, `time`, `location`, `stall`, `excerpt`, `image`, `category` | `date,time,location` |
 | `badge` | `no`: without the calendar sheet beside each date | `yes` |
-| `pagination` | `yes`: links to earlier and later dates | `no` |
+| `pagination` | `yes`: links to earlier and later dates; `earlier` or `later`: only that link | `no` |
 | `empty` | Text shown when there are no dates | – |
 | `style` | `default`, `cards` or `plain` | `default` |
 | `class` | Additional CSS classes | – |
@@ -184,6 +185,7 @@ Events Manager leaves its tables, settings, posts, categories and capabilities i
 | Look of the event page | Card, Banner or Plain for those dates and details |
 | Accent colour | Colour of calendar sheets, marked days and buttons; a dark grey when not set |
 | Calendar file | Offer "Add to calendar" (.ics) |
+| Contact page / Name of the form field | Target of the link "Enquire about this date" and the form field it fills with the name and date of the event (default `your-subject`). Switched on per event under "Details". In Contact Form 7 the field needs `default:get`, e.g. `[text your-subject default:get]` |
 | Structured data | Output schema.org JSON-LD on event pages |
 | Repeat ahead (months) | How far ahead dates of rules without an end are created |
 | Events page | Target of the days in the small calendar |

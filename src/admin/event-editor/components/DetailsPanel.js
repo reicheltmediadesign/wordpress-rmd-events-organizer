@@ -94,6 +94,21 @@ export default function DetailsPanel( {
 					__nextHasNoMarginBottom
 				/>
 			) }
+			{ config.contactPage && (
+				<CheckboxControl
+					label={ __(
+						'Offer “Enquire about this date” at each date',
+						'rmd-events-organizer'
+					) }
+					help={ __(
+						'Links to the contact page and fills in the name and date of the event.',
+						'rmd-events-organizer'
+					) }
+					checked={ !! details.contact }
+					onChange={ ( on ) => set( { contact: on } ) }
+					__nextHasNoMarginBottom
+				/>
+			) }
 			<CheckboxControl
 				label={ __(
 					'The whole event is cancelled',

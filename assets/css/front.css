@@ -370,6 +370,7 @@
 
 .rmd-eo-event__heading {
 	margin: 0 0 0.3em;
+	font-family: inherit; /* Text font, not the theme's heading font: display fonts are unreadable in capitals. */
 	font-size: 1em;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
@@ -391,6 +392,7 @@
 }
 
 .rmd-eo-event__ics,
+.rmd-eo-event__contact,
 .rmd-eo-event__note,
 .rmd-eo-event__more,
 .rmd-eo-event__ended {
@@ -398,7 +400,8 @@
 	font-size: 0.875em;
 }
 
-.rmd-eo-event__ics {
+.rmd-eo-event__ics,
+.rmd-eo-event__contact {
 	margin-left: 0.5em;
 	white-space: nowrap;
 }
@@ -527,7 +530,9 @@
 }
 
 .rmd-eo-event--default .rmd-eo-event__ics,
-.rmd-eo-event--banner .rmd-eo-event__ics {
+.rmd-eo-event--default .rmd-eo-event__contact,
+.rmd-eo-event--banner .rmd-eo-event__ics,
+.rmd-eo-event--banner .rmd-eo-event__contact {
 	margin: 0.25em 0 0;
 	padding: 0.2em 0.85em;
 	border: 1px solid var(--rmd-eo-border);
@@ -538,7 +543,9 @@
 }
 
 .rmd-eo-event--default .rmd-eo-event__ics:hover,
-.rmd-eo-event--default .rmd-eo-event__ics:focus-visible {
+.rmd-eo-event--default .rmd-eo-event__ics:focus-visible,
+.rmd-eo-event--default .rmd-eo-event__contact:hover,
+.rmd-eo-event--default .rmd-eo-event__contact:focus-visible {
 	border-color: var(--rmd-eo-accent);
 	background: var(--rmd-eo-accent);
 	color: var(--rmd-eo-on-accent);
@@ -649,7 +656,9 @@
 }
 
 .rmd-eo-event--banner .rmd-eo-event__ics:hover,
-.rmd-eo-event--banner .rmd-eo-event__ics:focus-visible {
+.rmd-eo-event--banner .rmd-eo-event__ics:focus-visible,
+.rmd-eo-event--banner .rmd-eo-event__contact:hover,
+.rmd-eo-event--banner .rmd-eo-event__contact:focus-visible {
 	border-color: var(--rmd-eo-on-accent);
 	background: rgba(255, 255, 255, 0.18);
 }

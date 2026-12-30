@@ -89,7 +89,10 @@ final class Validator {
 	}
 
 	public static function empty_details( string $kind ): array {
-		$details = [ 'status' => Occurrence::STATUS_SCHEDULED ];
+		$details = [
+			'status'  => Occurrence::STATUS_SCHEDULED,
+			'contact' => false,
+		];
 		foreach ( array_keys( Kinds::fields( $kind ) ) as $field ) {
 			$details[ $field ] = '';
 		}
@@ -350,6 +353,8 @@ final class Validator {
 		if ( Occurrence::STATUS_WITHDRAWN === $data['status'] && Kinds::MARKET !== Kinds::normalize( $kind ) ) {
 			$data['status'] = Occurrence::STATUS_SCHEDULED;
 		}
+		// Offer a contact link at each date (needs a contact page in the settings).
+		$data['contact'] = in_array( $raw['contact'] ?? false, [ true, 1, '1' ], true );
 		foreach ( Kinds::fields( $kind ) as $field => $type ) {
 			$data[ $field ] = Kinds::FIELD_URL === $type
 				? $this->url( $raw[ $field ] ?? '', 'details.' . $field )

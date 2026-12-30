@@ -49,7 +49,7 @@ final class EventRenderer {
 			$html .= '<p class="rmd-eo-event__status">' . esc_html__( 'We are not taking part in this market.', 'rmd-events-organizer' ) . '</p>';
 		}
 
-		$html .= self::dates( $event_id );
+		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ) );
 		$html .= self::location( EventRepository::location_id( $event_id ), Kinds::MARKET === $kind ? $details : [] );
 		$html .= self::facts( $details );
 
@@ -65,7 +65,22 @@ final class EventRenderer {
 		);
 	}
 
-	private static function dates( int $event_id ): string {
+	/**
+	 * Address of the contact page from the settings, '' when there is none.
+	 */
+	private static function contact_page(): string {
+		$page_id = (int) ( ( (array) Settings::get( 'pages', [] ) )['contact'] ?? 0 );
+		if ( $page_id <= 0 || 'publish' !== get_post_status( $page_id ) ) {
+			return '';
+		}
+		return (string) get_permalink( $page_id );
+	}
+
+	/**
+	 * @param string $contact_url Address of the contact page, '' for no contact links.
+	 * @param string $title       Plain title of the event, for the contact links.
+	 */
+	private static function dates( int $event_id, string $contact_url = '', string $title = '' ): string {
 		$upcoming = OccurrenceQuery::find(
 			[
 				'event_id' => $event_id,
@@ -91,6 +106,7 @@ final class EventRenderer {
 		}
 
 		$with_ics = ! $ended && ! empty( ( (array) Settings::get( 'display', [] ) )['ics'] );
+		$field    = SettingsData::field_name( (string) ( ( (array) Settings::get( 'contact', [] ) )['field'] ?? '' ) );
 		$html     = '<div class="rmd-eo-event__section rmd-eo-event__dates">';
 		$html    .= '<h2 class="rmd-eo-event__heading">' . esc_html__( 'Dates', 'rmd-events-organizer' ) . '</h2>';
 		$html    .= '<ul class="rmd-eo-event__date-list"' . ( $ended ? '' : ' data-rmd-eo-upcoming' ) . '>';
@@ -111,6 +127,14 @@ final class EventRenderer {
 					' <a class="rmd-eo-event__ics" rel="nofollow" href="%s">%s</a>',
 					esc_url( Ics::url( (int) $occurrence['id'] ) ),
 					esc_html__( 'Add to calendar', 'rmd-events-organizer' )
+				);
+			}
+			if ( '' !== $contact_url && ! $ended && ! $occurrence['cancelled'] && ! $occurrence['withdrawn'] ) {
+				$html .= sprintf(
+					' <a class="rmd-eo-event__contact" rel="nofollow" href="%s">%s</a>',
+					/* translators: 1: name of the event, 2: date and time */
+					esc_url( add_query_arg( $field, rawurlencode( sprintf( _x( '%1$s (%2$s)', 'event and date in the contact form', 'rmd-events-organizer' ), $title, Formatter::when( $occurrence ) ) ), $contact_url ) ),
+					esc_html__( 'Enquire about this date', 'rmd-events-organizer' )
 				);
 			}
 			$html .= '</span></li>';

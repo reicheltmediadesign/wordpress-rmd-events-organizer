@@ -5,6 +5,20 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-30
+
+### Added
+
+- **Contact link per date**: an event can show “Enquire about this date” at each upcoming date. The link opens the contact page chosen in the settings and passes the name and date of the event (“Ritteressen (Sat, 17 April 2027, 19:00)”) to a form field whose name can be set (default `your-subject`). In Contact Form 7 the field needs `default:get`. Switched on per event under “Details”.
+
+### Changed
+
+- Blocks **Events** and **Market Dates**: the switch “Links to earlier and later dates” is now two switches, one per link. Shortcodes: `pagination="earlier"` or `pagination="later"` shows only that link; `yes` still shows both.
+
+### Fixed
+
+- **Headings “Dates” and “Location” in the plain style** use the text font instead of the heading font of the theme. With a decorative heading font (e.g. blackletter) the capitals were unreadable.
+
 ## [0.5.0] – 2026-12-30
 
 ### Added

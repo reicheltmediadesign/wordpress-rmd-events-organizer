@@ -57,6 +57,9 @@ final class HelpPage {
 			echo '<p>' . esc_html__( 'If you cannot come to a market date after all, choose “We are not taking part” at that date under “When”. It stays in the lists and is marked. Choose “Cancelled” there when the organiser has called off that date; “The whole event is cancelled” under “Details” applies to all dates.', 'rmd-events-organizer' ) . '</p>';
 		}
 
+		echo '<h2>' . esc_html__( 'Enquiries about a date', 'rmd-events-organizer' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Tick “Offer ‘Enquire about this date’ at each date” under “Details” to show a link at every upcoming date of the event. It opens the contact page and fills in the name and date of the event, so you know what an enquiry is about. The box only appears once an administrator has chosen the contact page in the settings.', 'rmd-events-organizer' ) . '</p>';
+
 		echo '<h2>' . esc_html__( 'Many events at once', 'rmd-events-organizer' ) . '</h2>';
 		echo '<p>' . esc_html( sprintf( /* translators: %s: name of the menu */ __( 'To create many events at once, use %s → Import: from a table (tab “CSV file”, which lists the columns and offers a template) or from dates typed or pasted as text, one per line (tab “List of dates”).', 'rmd-events-organizer' ), $menu ) ) . '</p>';
 
@@ -103,7 +106,7 @@ final class HelpPage {
 		self::row( 'group', __( 'month or year: adds headings.', 'rmd-events-organizer' ) );
 		self::row( 'show', __( 'Parts to show: date, time, location, stall, excerpt, image, category.', 'rmd-events-organizer' ) );
 		self::row( 'badge', __( 'no: without the calendar sheet beside each date.', 'rmd-events-organizer' ) );
-		self::row( 'pagination', __( 'yes: links to earlier and later dates.', 'rmd-events-organizer' ) );
+		self::row( 'pagination', __( 'yes: links to earlier and later dates. earlier or later: only that link.', 'rmd-events-organizer' ) );
 		self::row( 'empty', __( 'Text shown when there are no dates.', 'rmd-events-organizer' ) );
 		self::row( 'style', __( 'Look: default, cards or plain. The calendar knows default, tiles and plain, [rmd_event] default, banner and plain.', 'rmd-events-organizer' ) );
 		echo '</tbody></table></div>';

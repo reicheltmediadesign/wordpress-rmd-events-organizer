@@ -34,6 +34,8 @@ final class ListRenderer {
 	 * @param array $args Query arguments of OccurrenceQuery::find() plus:
 	 *                    show (list of self::PARTS), badge (bool, the calendar
 	 *                    sheet beside each date), group, pagination (bool),
+	 *                    pagination_prev / pagination_next (bool, default
+	 *                    true: which of the two links paging shows),
 	 *                    empty_text, class, heading_level (2-6), style (one of
 	 *                    Domain\Settings::LIST_STYLES).
 	 */
@@ -101,7 +103,13 @@ final class ListRenderer {
 		$html .= '</ul>';
 
 		if ( $paged ) {
-			$html .= self::pagination( $page, $limit, $result['total'] );
+			$html .= self::pagination(
+				$page,
+				$limit,
+				$result['total'],
+				! isset( $args['pagination_prev'] ) || ! empty( $args['pagination_prev'] ),
+				! isset( $args['pagination_next'] ) || ! empty( $args['pagination_next'] )
+			);
 		}
 
 		// Cached pages keep showing dates that are over; the script hides them.
@@ -255,16 +263,18 @@ final class ListRenderer {
 		return '';
 	}
 
-	private static function pagination( int $page, int $limit, int $total ): string {
+	private static function pagination( int $page, int $limit, int $total, bool $prev = true, bool $next = true ): string {
 		$pages = (int) ceil( $total / max( 1, $limit ) );
-		if ( $pages <= 1 ) {
+		$prev  = $prev && $page > 1;
+		$next  = $next && $page < $pages;
+		if ( ! $prev && ! $next ) {
 			return '';
 		}
 		$html = '<nav class="rmd-eo-list__pagination" aria-label="' . esc_attr__( 'Event pages', 'rmd-events-organizer' ) . '">';
-		if ( $page > 1 ) {
+		if ( $prev ) {
 			$html .= sprintf( '<a rel="nofollow" class="rmd-eo-list__prev" href="%s">%s</a>', esc_url( add_query_arg( self::PAGE_VAR, $page - 1 ) ), esc_html__( 'Earlier dates', 'rmd-events-organizer' ) );
 		}
-		if ( $page < $pages ) {
+		if ( $next ) {
 			$html .= sprintf( '<a rel="nofollow" class="rmd-eo-list__next" href="%s">%s</a>', esc_url( add_query_arg( self::PAGE_VAR, $page + 1 ) ), esc_html__( 'Later dates', 'rmd-events-organizer' ) );
 		}
 		return $html . '</nav>';

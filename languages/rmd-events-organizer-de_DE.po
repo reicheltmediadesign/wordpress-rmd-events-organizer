@@ -157,8 +157,8 @@ msgstr "month oder year: fügt Überschriften ein."
 msgid "Parts to show: date, time, location, stall, excerpt, image, category."
 msgstr "Angezeigte Teile: date, time, location, stall, excerpt, image, category."
 
-msgid "yes: links to earlier and later dates."
-msgstr "yes: Links zu früheren und späteren Terminen."
+msgid "yes: links to earlier and later dates. earlier or later: only that link."
+msgstr "yes: Links zu früheren und späteren Terminen. earlier oder later: nur dieser Link."
 
 msgid "Text shown when there are no dates."
 msgstr "Text, der erscheint, wenn es keine Termine gibt."
@@ -1476,8 +1476,11 @@ msgstr "Je Jahr"
 msgid "Show"
 msgstr "Anzeigen"
 
-msgid "Links to earlier and later dates"
-msgstr "Links zu früheren und späteren Terminen"
+msgid "Link to earlier dates"
+msgstr "Link zu früheren Terminen"
+
+msgid "Link to later dates"
+msgstr "Link zu späteren Terminen"
 
 msgid "Text when there are no dates"
 msgstr "Text, wenn es keine Termine gibt"
@@ -1987,3 +1990,42 @@ msgid "%d separate event"
 msgid_plural "%d separate events"
 msgstr[0] "%d einzelne Veranstaltung"
 msgstr[1] "%d einzelne Veranstaltungen"
+
+msgid "Contact link"
+msgstr "Kontakt-Link"
+
+msgid "Contact page"
+msgstr "Kontaktseite"
+
+msgid "The page with your contact form. Without a page no contact links are shown."
+msgstr "Die Seite mit Ihrem Kontaktformular. Ohne Seite werden keine Kontakt-Links angezeigt."
+
+msgid "Name of the form field"
+msgstr "Name des Formularfelds"
+
+#. translators: %s: example of a form tag, do not translate
+msgid "The field that receives the name and date of the event. The form has to accept values from the address of the page; in Contact Form 7 add “default:get” to the field, for example %s."
+msgstr "Das Feld, in das Name und Termin der Veranstaltung eingetragen werden. Das Formular muss Werte aus der Adresse der Seite übernehmen; in Contact Form 7 ergänzen Sie dazu „default:get“ am Feld, zum Beispiel %s."
+
+msgid "Events can show a link “Enquire about this date” at each upcoming date. It opens the contact page and fills in the name and date of the event. Switch it on per event under “Details”."
+msgstr "Veranstaltungen können an jedem kommenden Termin den Link „Anfrage zu diesem Termin“ zeigen. Er öffnet die Kontaktseite und trägt Name und Termin der Veranstaltung ein. Eingeschaltet wird er je Veranstaltung unter „Details“."
+
+msgid "Enquire about this date"
+msgstr "Anfrage zu diesem Termin"
+
+msgid "Offer “Enquire about this date” at each date"
+msgstr "„Anfrage zu diesem Termin“ an jedem Termin anbieten"
+
+msgid "Links to the contact page and fills in the name and date of the event."
+msgstr "Verlinkt zur Kontaktseite und trägt Name und Termin der Veranstaltung ein."
+
+msgid "Enquiries about a date"
+msgstr "Anfragen zu einem Termin"
+
+msgid "Tick “Offer ‘Enquire about this date’ at each date” under “Details” to show a link at every upcoming date of the event. It opens the contact page and fills in the name and date of the event, so you know what an enquiry is about. The box only appears once an administrator has chosen the contact page in the settings."
+msgstr "Setzen Sie unter „Details“ den Haken bei „‚Anfrage zu diesem Termin‘ an jedem Termin anbieten“, um an jedem kommenden Termin der Veranstaltung einen Link zu zeigen. Er öffnet die Kontaktseite und trägt Name und Termin der Veranstaltung ein, sodass Sie wissen, worauf sich eine Anfrage bezieht. Der Haken erscheint erst, wenn ein Administrator in den Einstellungen die Kontaktseite gewählt hat."
+
+#. translators: 1: name of the event, 2: date and time
+msgctxt "event and date in the contact form"
+msgid "%1$s (%2$s)"
+msgstr "%1$s (%2$s)"
