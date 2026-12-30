@@ -768,9 +768,6 @@ msgstr "Kalender"
 msgid "Month calendar and small calendar as block and shortcode"
 msgstr "Monatskalender und kleiner Kalender als Block und Shortcode"
 
-msgid "Import events from Events Manager (adds the menu item “Import”)"
-msgstr "Veranstaltungen aus Events Manager importieren (fügt den Menüpunkt „Import“ hinzu)"
-
 msgid "Display"
 msgstr "Darstellung"
 
@@ -1345,9 +1342,6 @@ msgid "Events"
 msgstr "Veranstaltungen"
 
 msgctxt "block description"
-msgid "A list of event dates: upcoming, past or within a period, filtered by category, tag or location."
-msgstr "Eine Liste von Terminen: anstehende, vergangene oder die eines Zeitraums, gefiltert nach Kategorie, Schlagwort oder Ort."
-
 msgctxt "block keyword"
 msgid "events"
 msgstr "Veranstaltungen"
@@ -1557,9 +1551,6 @@ msgstr "Legen Sie viele Veranstaltungen oder Markttermine auf einmal aus einer T
 msgid "CSV file"
 msgstr "CSV-Datei"
 
-msgid "CSV import"
-msgstr "CSV-Import"
-
 msgid "Day, or first day: 12.12.2026 or 2026-12-12. Required."
 msgstr "Tag bzw. erster Tag: 12.12.2026 oder 2026-12-12. Pflichtangabe."
 
@@ -1577,9 +1568,6 @@ msgstr "Freier Text, z. B. „Eintritt frei“."
 
 msgid "Id or address of an image that is already in the media library."
 msgstr "ID oder Adresse eines Bildes, das bereits in der Mediathek liegt."
-
-msgid "Import events from a CSV file"
-msgstr "Veranstaltungen aus einer CSV-Datei importieren"
 
 msgid "Import finished: %1$d events created, %2$d updated, %3$d new locations, %4$d new categories and tags."
 msgstr "Import abgeschlossen: %1$d Veranstaltungen angelegt, %2$d aktualisiert, neue Orte: %3$d, neue Kategorien und Schlagwörter: %4$d."
@@ -1686,9 +1674,6 @@ msgstr "Der letzte Tag liegt vor dem ersten Tag."
 msgid "The last day is not a valid date."
 msgstr "Der letzte Tag ist kein gültiges Datum."
 
-msgid "The preview has expired. Please choose the file again."
-msgstr "Die Vorschau ist abgelaufen. Bitte wählen Sie die Datei erneut aus."
-
 msgid "The status “%s” is not known."
 msgstr "Der Status „%s“ ist nicht bekannt."
 
@@ -1709,9 +1694,6 @@ msgstr "Titel"
 
 msgid "Two letters, e.g. DE."
 msgstr "Zwei Buchstaben, z. B. DE."
-
-msgid "To create many events at once from a table, use %s → CSV import. The page lists the columns and offers a template."
-msgstr "Um viele Veranstaltungen auf einmal aus einer Tabelle anzulegen, nutzen Sie %s → CSV-Import. Die Seite listet die Spalten auf und bietet eine Vorlage an."
 
 msgid "Many events at once"
 msgstr "Viele Veranstaltungen auf einmal"
@@ -1842,3 +1824,166 @@ msgstr "Jeder Block hat mehrere Darstellungen. Wählen Sie den Block aus und ent
 
 msgid "Look: default, cards or plain. The calendar knows default, tiles and plain, [rmd_event] default, banner and plain."
 msgstr "Darstellung: default, cards oder plain. Der Kalender kennt default, tiles und plain, [rmd_event] default, banner und plain."
+
+msgid "To create many events at once, use %s → Import: from a table (tab “CSV file”, which lists the columns and offers a template) or from dates typed or pasted as text, one per line (tab “List of dates”)."
+msgstr "Um viele Veranstaltungen auf einmal anzulegen, nutzen Sie %s → Import: aus einer Tabelle (Reiter „CSV-Datei“, dort stehen die Spalten und eine Vorlage) oder aus Terminen, die Sie als Text eintippen oder einfügen, einer pro Zeile (Reiter „Terminliste“)."
+
+msgid "Id of an event: only its dates."
+msgstr "ID einer Veranstaltung: nur deren Termine."
+
+msgid "no: without the calendar sheet beside each date."
+msgstr "no: ohne das Kalenderblatt neben jedem Termin."
+
+msgid "Choose the file"
+msgstr "Datei wählen"
+
+msgid "Check the preview"
+msgstr "Vorschau prüfen"
+
+msgid "Events from a table"
+msgstr "Veranstaltungen aus einer Tabelle"
+
+msgid "Separated by semicolons or commas, at most %s."
+msgstr "Mit Semikolon oder Komma getrennt, höchstens %s."
+
+msgid "Lines left out"
+msgstr "Ausgelassene Zeilen"
+
+msgid "Please enter at least one date."
+msgstr "Bitte geben Sie mindestens einen Termin ein."
+
+msgid "Please choose whether the dates belong to one event or are an event each."
+msgstr "Bitte wählen Sie, ob die Termine zu einer Veranstaltung gehören oder jeweils eine eigene Veranstaltung sind."
+
+msgid "Please enter the name of the event."
+msgstr "Bitte geben Sie den Namen der Veranstaltung ein."
+
+msgid "Enter the dates"
+msgstr "Termine eingeben"
+
+msgid "Check and decide"
+msgstr "Prüfen und entscheiden"
+
+msgid "Create"
+msgstr "Anlegen"
+
+msgid "Several dates as text"
+msgstr "Mehrere Termine als Text"
+
+msgid "Type or paste the dates, one per line, the way they are written in a letter or on a poster. You then see what was recognised and decide whether they are the dates of one event or an event each. Nothing is created before that."
+msgstr "Tippen Sie die Termine ein oder fügen Sie sie ein, einen pro Zeile, so wie sie in einem Brief oder auf einem Plakat stehen. Danach sehen Sie, was erkannt wurde, und entscheiden, ob es die Termine einer Veranstaltung sind oder jeweils eine eigene Veranstaltung. Vorher wird nichts angelegt."
+
+msgid "Year"
+msgstr "Jahr"
+
+msgid "Only for dates written without a year. Empty: the next such day; a weekday in the line decides in doubt."
+msgstr "Nur für Termine ohne Jahresangabe. Leer: der nächste solche Tag; ein Wochentag in der Zeile entscheidet im Zweifel."
+
+msgid "Read the dates"
+msgstr "Termine einlesen"
+
+msgid "What is recognised"
+msgstr "Was erkannt wird"
+
+msgid "The day as 27.01.2027, 27.1., 27. Januar, 27 January or 2027-01-27; a weekday in front is checked against it."
+msgstr "Der Tag als 27.01.2027, 27.1., 27. Januar, 27 January oder 2027-01-27; ein Wochentag davor wird damit abgeglichen."
+
+msgid "The time as 17:30, 17.30 Uhr or 17 Uhr, with an end as 17:30–19:00 or “17 bis 19 Uhr”. Without a time the date is all day."
+msgstr "Die Uhrzeit als 17:30, 17.30 Uhr oder 17 Uhr, mit Ende als 17:30–19:00 oder „17 bis 19 Uhr“. Ohne Uhrzeit ist der Termin ganztägig."
+
+msgid "Text after the time is kept: as a note at the date of one event, or as the name when every line becomes an event."
+msgstr "Text nach der Uhrzeit bleibt erhalten: als Hinweis am Termin einer Veranstaltung oder als Name, wenn jede Zeile eine eigene Veranstaltung wird."
+
+msgid "Empty lines are skipped. Repeating dates (every Tuesday) cannot be entered here; enter them in the event itself."
+msgstr "Leere Zeilen werden übersprungen. Wiederkehrende Termine (jeden Dienstag) lassen sich hier nicht eingeben; tragen Sie diese in der Veranstaltung selbst ein."
+
+msgid "Recognised dates"
+msgstr "Erkannte Termine"
+
+msgid "As entered"
+msgstr "Wie eingegeben"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "all day"
+msgstr "ganztägig"
+
+msgid "Lines that were not understood"
+msgstr "Nicht verstandene Zeilen"
+
+msgid "These lines are left out. Change the text to correct them, or go on without them."
+msgstr "Diese Zeilen werden ausgelassen. Ändern Sie den Text, um sie zu korrigieren, oder machen Sie ohne sie weiter."
+
+msgid "No date was recognised."
+msgstr "Es wurde kein Termin erkannt."
+
+msgid "Change the text"
+msgstr "Text ändern"
+
+msgid "What should these dates become?"
+msgstr "Was soll aus diesen Terminen werden?"
+
+msgid "One event"
+msgstr "Eine Veranstaltung"
+
+msgid "Every line becomes an event of its own with one date. Text beside a date becomes the name of that event."
+msgstr "Jede Zeile wird eine eigene Veranstaltung mit einem Termin. Text neben einem Termin wird zum Namen dieser Veranstaltung."
+
+msgid "For separate events, lines with a text of their own use that text as their name."
+msgstr "Bei einzelnen Veranstaltungen verwenden Zeilen mit eigenem Text diesen als Namen."
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Publish at once"
+msgstr "Sofort veröffentlichen"
+
+msgid "Save as a draft, to add a description, an image or details first"
+msgstr "Als Entwurf speichern, um erst Beschreibung, Bild oder Details zu ergänzen"
+
+msgid "the weekday does not match the date"
+msgstr "Wochentag passt nicht zum Datum"
+
+msgid "in the past"
+msgstr "in der Vergangenheit"
+
+msgid "entered twice"
+msgstr "doppelt eingegeben"
+
+msgid "The line does not start with a date."
+msgstr "Die Zeile beginnt nicht mit einem Datum."
+
+msgid "This day does not exist."
+msgstr "Diesen Tag gibt es nicht."
+
+msgid "Import events"
+msgstr "Veranstaltungen importieren"
+
+msgid "List of dates"
+msgstr "Terminliste"
+
+msgid "The preview has expired. Please start again."
+msgstr "Die Vorschau ist abgelaufen. Bitte beginnen Sie erneut."
+
+msgid "Import events from Events Manager (adds the menu item “Events Manager”)"
+msgstr "Veranstaltungen aus Events Manager importieren (fügt den Menüpunkt „Events Manager“ hinzu)"
+
+msgid "Calendar sheet beside each date"
+msgstr "Kalenderblatt neben jedem Termin"
+
+msgid "Switch off for a simple list of text."
+msgstr "Ausschalten für eine reine Textliste."
+
+msgid "A list of event dates: upcoming, past or within a period, filtered by category, tag or location, or the dates of one event."
+msgstr "Eine Liste von Terminen: kommende, vergangene oder in einem Zeitraum, gefiltert nach Kategorie, Schlagwort oder Ort, oder die Termine einer Veranstaltung."
+
+msgid "with this %d date. Text beside the date becomes its note."
+msgid_plural "with all %d dates, for example the performances of a play. Text beside a date becomes its note."
+msgstr[0] "mit diesem %d Termin. Text neben dem Termin wird zu dessen Hinweis."
+msgstr[1] "mit allen %d Terminen, zum Beispiel die Aufführungen eines Stücks. Text neben einem Termin wird zu dessen Hinweis."
+
+msgid "%d separate event"
+msgid_plural "%d separate events"
+msgstr[0] "%d einzelne Veranstaltung"
+msgstr[1] "%d einzelne Veranstaltungen"

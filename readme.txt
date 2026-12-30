@@ -4,7 +4,7 @@ Tags: events, calendar, market, recurring events, block
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ RMD Events Organizer is a lean events plugin for small business websites:
 * Blocks and shortcodes: a list of dates, a month calendar, a small calendar for sidebars that only marks the days, and the details of a single event.
 * Categories with colours and tags to filter lists and calendars.
 * "Add to calendar" downloads (.ics) and schema.org structured data.
-* CSV import: many events or market dates at once from a table, with a preview.
+* Import: many events or market dates at once, from a table (CSV) or from a list of dates pasted as text, with a preview.
 * Import from Events Manager: events, series, locations, categories and tags, with a preview, repeatable and undoable. Shortcodes, blocks, widgets and menu items of that plugin are changed to those of this one, and its leftovers can be removed from the database.
 * Components can be switched off per site; access is controlled by one capability that can be given to roles.
 * Works with page caching and without JavaScript.
@@ -47,6 +47,12 @@ Yes. Lists carry the end time of each date, and a small script hides dates that 
 Under Events → Settings → Components, or fixed in `wp-config.php`: `define( 'RMD_EO_MODULES', [ 'markets' => false, 'calendar' => true ] );`.
 
 == Changelog ==
+
+= 0.5.0 =
+* Import from a list of dates: paste dates as text, one per line, and turn them into one event with all dates or into separate events.
+* The CSV import moved to Events → Import (tab “CSV file”) with a clearer page; the import from Events Manager is now the menu item “Events Manager”.
+* Blocks Events and Market Dates: filter by one event, and a switch for the calendar sheet beside each date.
+* Fixed: cards, boxes and calendar sheets were unreadable on themes with a light text colour.
 
 = 0.4.0 =
 * Looks for every block, chosen under “Styles” in the block sidebar: lists as calendar sheet or cards, the calendar as sheet or tiles, event details as card or banner, each also plain for themes with their own stylesheet.

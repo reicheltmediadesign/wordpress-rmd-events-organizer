@@ -2,11 +2,11 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "rmd/events",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"title": "Events",
 	"category": "widgets",
 	"icon": "calendar-alt",
-	"description": "A list of event dates: upcoming, past or within a period, filtered by category, tag or location.",
+	"description": "A list of event dates: upcoming, past or within a period, filtered by category, tag or location, or the dates of one event.",
 	"keywords": [ "events", "dates", "Veranstaltungen", "Termine" ],
 	"textdomain": "rmd-events-organizer",
 	"attributes": {
@@ -38,6 +38,10 @@
 			"type": "number",
 			"default": 0
 		},
+		"eventId": {
+			"type": "number",
+			"default": 0
+		},
 		"unique": {
 			"type": "boolean",
 			"default": false
@@ -52,6 +56,10 @@
 				"type": "string"
 			},
 			"default": []
+		},
+		"badge": {
+			"type": "boolean",
+			"default": true
 		},
 		"pagination": {
 			"type": "boolean",

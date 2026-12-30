@@ -25,10 +25,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						isMarket={ attributes.kind === 'market' }
 					/>
 				</PanelBody>
-				<PanelBody
-					title={ __( 'Filter', 'rmd-events-organizer' ) }
-					initialOpen={ false }
-				>
+				<PanelBody title={ __( 'Filter', 'rmd-events-organizer' ) }>
 					{ choices === null && <Loading /> }
 					{ choices !== null && choices.modules.markets && (
 						<SelectControl
@@ -67,6 +64,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							attributes={ attributes }
 							setAttributes={ setAttributes }
 							choices={ choices }
+							withEvent
 						/>
 					) }
 				</PanelBody>

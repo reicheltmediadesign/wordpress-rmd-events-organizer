@@ -5,6 +5,23 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] – 2026-12-30
+
+### Added
+
+- **Import from a list of dates** (Events → Import, tab “List of dates”): dates typed or pasted as text, one per line (“Mittwoch, 27. Januar um 17:30 Uhr”, “07.02.2027 11:30”), are read and shown first. They then become one event with all these dates or an event each. Dates without a year take the next such day; a weekday in the line decides between years. Text after the time becomes the note of the date or the name of the event.
+- Blocks **Events** and **Market Dates**: filter “Event” to list the dates of one event (shortcodes: `event="123"`), and a switch for the calendar sheet beside each date (shortcodes: `badge="no"`).
+- Custom property `--rmd-eo-link` for links in cards and boxes.
+
+### Changed
+
+- The CSV import moved to **Events → Import** (tab “CSV file”) and got a clearer page: steps, a summary of the preview, the list of columns folded away. The import from Events Manager is now the menu item “Events Manager”.
+- The filters of the list blocks are open in the sidebar.
+
+### Fixed
+
+- White cards, boxes and calendar sheets were unreadable on themes with a light text colour (white on white). Text on these surfaces now has its own dark default (`--rmd-eo-on-surface`), and links in cards and boxes follow it instead of the link colour of the theme.
+
 ## [0.4.0] – 2026-11-20
 
 ### Added

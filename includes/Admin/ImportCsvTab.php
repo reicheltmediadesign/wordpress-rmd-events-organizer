@@ -1,15 +1,14 @@
 <?php
 /**
- * Events → CSV import: creates events and market dates from a CSV file. The
- * file is read and shown as a preview first; nothing is written before the
- * import is confirmed.
+ * Events → Import, tab "CSV file": creates events and market dates from a
+ * CSV file. The file is read and shown as a preview first; nothing is written
+ * before the import is confirmed.
  *
  * @package RMD\EventsOrganizer
  */
 
 namespace RMD\EventsOrganizer\Admin;
 
-use RMD\EventsOrganizer\Capabilities;
 use RMD\EventsOrganizer\Domain\Csv\CsvPlanner;
 use RMD\EventsOrganizer\Domain\Csv\CsvReader;
 use RMD\EventsOrganizer\Domain\Kinds;
@@ -17,53 +16,25 @@ use RMD\EventsOrganizer\Domain\Occurrence;
 use RMD\EventsOrganizer\Import\CsvImporter;
 use RMD\EventsOrganizer\Modules;
 use RMD\EventsOrganizer\Polylang;
-use RMD\EventsOrganizer\PostTypes;
 
 defined( 'ABSPATH' ) || exit;
 
-final class CsvImportPage {
-
-	public const SLUG = 'rmd-eo-csv';
+final class ImportCsvTab {
 
 	public const ACTION_UPLOAD   = 'rmd_eo_csv_upload';
-	public const ACTION_IMPORT   = 'rmd_eo_csv_import';
 	public const ACTION_DISCARD  = 'rmd_eo_csv_discard';
 	public const ACTION_TEMPLATE = 'rmd_eo_csv_template';
 
 	private const FIELD    = 'rmd_eo_csv_file';
 	private const MAX_SIZE = 2 * MB_IN_BYTES;
 
-	/** Events written per request. */
-	private const BATCH = 25;
-
 	/** Rows shown in the preview. */
 	private const PREVIEW = 200;
 
-	/** Transient per user: the file that was read, and afterwards what the import did. */
-	private const PLAN   = 'rmd_eo_csv_plan_';
-	private const RESULT = 'rmd_eo_csv_result_';
-
 	public static function init(): void {
-		add_action( 'admin_menu', [ self::class, 'menu' ], 14 );
 		add_action( 'admin_post_' . self::ACTION_UPLOAD, [ self::class, 'handle_upload' ] );
-		add_action( 'admin_post_' . self::ACTION_IMPORT, [ self::class, 'handle_import' ] );
 		add_action( 'admin_post_' . self::ACTION_DISCARD, [ self::class, 'handle_discard' ] );
 		add_action( 'admin_post_' . self::ACTION_TEMPLATE, [ self::class, 'handle_template' ] );
-	}
-
-	public static function menu(): void {
-		add_submenu_page(
-			'edit.php?post_type=' . PostTypes::EVENT,
-			__( 'Import events from a CSV file', 'rmd-events-organizer' ),
-			__( 'CSV import', 'rmd-events-organizer' ),
-			Capabilities::CAP,
-			self::SLUG,
-			[ self::class, 'render' ]
-		);
-	}
-
-	public static function url( array $args = [] ): string {
-		return add_query_arg( $args, admin_url( 'edit.php?post_type=' . PostTypes::EVENT . '&page=' . self::SLUG ) );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -71,79 +42,52 @@ final class CsvImportPage {
 	/* ------------------------------------------------------------------ */
 
 	public static function render(): void {
-		if ( ! Capabilities::current_user_can() ) {
-			wp_die( esc_html__( 'You are not allowed to import events.', 'rmd-events-organizer' ) );
-		}
-		echo '<div class="wrap rmd-eo-csv"><h1>' . esc_html__( 'Import events from a CSV file', 'rmd-events-organizer' ) . '</h1>';
-		echo '<style>.rmd-eo-import__inline{display:inline-block;margin:0 6px 6px 0}.rmd-eo-csv__actions{margin-top:12px}.rmd-eo-csv table.widefat{max-width:1100px}.rmd-eo-csv__columns code{white-space:nowrap}</style>';
+		$plan  = ImportPage::plan( ImportPage::TAB_CSV );
+		$steps = [
+			__( 'Choose the file', 'rmd-events-organizer' ),
+			__( 'Check the preview', 'rmd-events-organizer' ),
+			__( 'Import', 'rmd-events-organizer' ),
+		];
+		ImportPage::steps( $steps, null === $plan ? 0 : 1 );
 
-		self::notices();
-
-		$plan = get_transient( self::PLAN . get_current_user_id() );
-		if ( is_array( $plan ) ) {
+		if ( null !== $plan ) {
 			self::render_preview( $plan );
 		} else {
 			self::render_upload();
 			self::render_columns();
 		}
-		echo '</div>';
 	}
 
-	private static function notices(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses a message.
-		$state  = isset( $_GET['state'] ) ? sanitize_key( wp_unslash( $_GET['state'] ) ) : '';
-		$errors = [
+	/**
+	 * @return array<string, string> Messages for the states this tab sends back.
+	 */
+	public static function errors(): array {
+		return [
 			'upload'                => __( 'The file could not be uploaded. Please try again.', 'rmd-events-organizer' ),
 			/* translators: %s: file size, e.g. "2 MB" */
 			'size'                  => sprintf( __( 'The file is too large (at most %s).', 'rmd-events-organizer' ), size_format( self::MAX_SIZE ) ),
 			CsvReader::ERROR_EMPTY  => __( 'The file is empty.', 'rmd-events-organizer' ),
 			CsvReader::ERROR_HEADER => __( 'The first line of the file must name the columns, at least the title and the date (see the columns below).', 'rmd-events-organizer' ),
-			'expired'               => __( 'The preview has expired. Please choose the file again.', 'rmd-events-organizer' ),
 		];
-		if ( isset( $errors[ $state ] ) ) {
-			echo '<div class="notice notice-error"><p>' . esc_html( $errors[ $state ] ) . '</p></div>';
-			return;
-		}
-		if ( 'done' !== $state ) {
-			return;
-		}
-
-		$result = get_transient( self::RESULT . get_current_user_id() );
-		if ( ! is_array( $result ) ) {
-			return;
-		}
-		$message = sprintf(
-			/* translators: 1: events created, 2: events updated, 3: locations created, 4: categories and tags created */
-			__( 'Import finished: %1$d events created, %2$d updated, %3$d new locations, %4$d new categories and tags.', 'rmd-events-organizer' ),
-			(int) ( $result['created'] ?? 0 ),
-			(int) ( $result['updated'] ?? 0 ),
-			(int) ( $result['locations'] ?? 0 ),
-			(int) ( $result['terms'] ?? 0 )
-		);
-		echo '<div class="notice notice-success"><p>' . esc_html( $message ) . ' <a href="' . esc_url( admin_url( 'edit.php?post_type=' . PostTypes::EVENT ) ) . '">' . esc_html__( 'Show the events', 'rmd-events-organizer' ) . '</a></p></div>';
-
-		$notes = (array) ( $result['notes'] ?? [] );
-		if ( [] === $notes ) {
-			return;
-		}
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Please check:', 'rmd-events-organizer' ) . '</p><ul class="ul-disc">';
-		foreach ( $notes as $note ) {
-			echo '<li><strong>' . esc_html( (string) $note['title'] ) . '</strong>: ' . esc_html( self::note_text( (string) $note['code'], (string) $note['arg'] ) ) . '</li>';
-		}
-		echo '</ul></div>';
 	}
 
 	private static function render_upload(): void {
+		echo '<div class="rmd-eo-card">';
+		echo '<h2 class="rmd-eo-card__title">' . esc_html__( 'Events from a table', 'rmd-events-organizer' ) . '</h2>';
 		echo '<p>' . esc_html__( 'Create many events or market dates at once from a table. Every line of the file is one date. Choose the file to see what would be imported; nothing is created before you confirm.', 'rmd-events-organizer' ) . '</p>';
 
 		echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION_UPLOAD ) . '">';
 		wp_nonce_field( self::ACTION_UPLOAD );
-		echo '<p><label for="' . esc_attr( self::FIELD ) . '" class="screen-reader-text">' . esc_html__( 'CSV file', 'rmd-events-organizer' ) . '</label>';
-		echo '<input type="file" id="' . esc_attr( self::FIELD ) . '" name="' . esc_attr( self::FIELD ) . '" accept=".csv,text/csv,text/plain" required></p>';
+		echo '<label class="rmd-eo-drop" for="' . esc_attr( self::FIELD ) . '"><span class="dashicons dashicons-media-spreadsheet" aria-hidden="true"></span>';
+		echo '<span class="rmd-eo-drop__label">' . esc_html__( 'CSV file', 'rmd-events-organizer' ) . '</span>';
+		echo '<input type="file" id="' . esc_attr( self::FIELD ) . '" name="' . esc_attr( self::FIELD ) . '" accept=".csv,text/csv,text/plain" required>';
+		/* translators: %s: file size, e.g. "2 MB" */
+		echo '<span class="description">' . esc_html( sprintf( __( 'Separated by semicolons or commas, at most %s.', 'rmd-events-organizer' ), size_format( self::MAX_SIZE ) ) ) . '</span></label>';
+		echo '<p class="rmd-eo-actions">';
 		submit_button( __( 'Read the file', 'rmd-events-organizer' ), 'primary', 'submit', false );
 		echo ' <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . self::ACTION_TEMPLATE ), self::ACTION_TEMPLATE ) ) . '">' . esc_html__( 'Download a template', 'rmd-events-organizer' ) . '</a>';
-		echo '</form>';
+		echo '</p></form></div>';
 	}
 
 	private static function render_columns(): void {
@@ -189,14 +133,14 @@ final class CsvImportPage {
 			unset( $rows['language'] );
 		}
 
-		echo '<h2>' . esc_html__( 'Columns', 'rmd-events-organizer' ) . '</h2>';
+		echo '<details class="rmd-eo-card rmd-eo-card--details"><summary class="rmd-eo-card__title">' . esc_html__( 'Columns', 'rmd-events-organizer' ) . '</summary>';
 		echo '<p>' . esc_html__( 'The first line names the columns. Only title and date are needed; leave out what you do not use, the order does not matter. Separate the columns with semicolons or commas and save the file as “CSV UTF-8”.', 'rmd-events-organizer' ) . '</p>';
-		echo '<table class="widefat striped rmd-eo-csv__columns"><thead><tr><th>' . esc_html__( 'Column', 'rmd-events-organizer' ) . '</th><th>' . esc_html__( 'Content', 'rmd-events-organizer' ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat striped rmd-eo-columns"><thead><tr><th>' . esc_html__( 'Column', 'rmd-events-organizer' ) . '</th><th>' . esc_html__( 'Content', 'rmd-events-organizer' ) . '</th></tr></thead><tbody>';
 		foreach ( $rows as $column => $text ) {
 			echo '<tr><td><code>' . esc_html( $german ? CsvReader::COLUMNS[ $column ][0] : $column ) . '</code></td><td>' . esc_html( $text ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
-		echo '<p class="description">' . esc_html__( 'Repeating dates (every Tuesday, every first Saturday) cannot be imported; enter them in the event itself.', 'rmd-events-organizer' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Repeating dates (every Tuesday, every first Saturday) cannot be imported; enter them in the event itself.', 'rmd-events-organizer' ) . '</p></details>';
 	}
 
 	/**
@@ -210,17 +154,28 @@ final class CsvImportPage {
 			Kinds::MARKET => __( 'Market date', 'rmd-events-organizer' ),
 		];
 
+		$dates   = array_sum( array_map( static fn( array $unit ): int => count( $unit['entries'] ), $units ) );
+		$skipped = count( array_filter( $issues, static fn( array $issue ): bool => ! empty( $issue['skipped'] ) ) );
+
+		echo '<div class="rmd-eo-card">';
 		/* translators: %s: name of a file */
-		echo '<h2>' . esc_html( sprintf( __( 'Preview of “%s”', 'rmd-events-organizer' ), (string) ( $plan['file'] ?? '' ) ) ) . '</h2>';
+		echo '<h2 class="rmd-eo-card__title">' . esc_html( sprintf( __( 'Preview of “%s”', 'rmd-events-organizer' ), (string) ( $plan['file'] ?? '' ) ) ) . '</h2>';
+		echo '<div class="rmd-eo-stats">';
+		ImportPage::stat( count( $units ), __( 'Events', 'rmd-events-organizer' ) );
+		ImportPage::stat( $dates, __( 'Dates', 'rmd-events-organizer' ) );
+		if ( $skipped > 0 ) {
+			ImportPage::stat( $skipped, __( 'Lines left out', 'rmd-events-organizer' ), 'warning' );
+		}
+		echo '</div>';
 
 		if ( [] !== (array) ( $plan['unknown'] ?? [] ) ) {
 			/* translators: %s: list of column names */
 			echo '<div class="notice notice-info inline"><p>' . esc_html( sprintf( __( 'Columns that are not known and are ignored: %s', 'rmd-events-organizer' ), implode( ', ', (array) $plan['unknown'] ) ) ) . '</p></div>';
 		}
+		echo '</div>';
 
 		if ( [] !== $issues ) {
-			$skipped = count( array_filter( $issues, static fn( array $issue ): bool => ! empty( $issue['skipped'] ) ) );
-			echo '<h3>' . esc_html__( 'Problems in the file', 'rmd-events-organizer' ) . '</h3>';
+			echo '<div class="rmd-eo-card rmd-eo-card--warning"><h2 class="rmd-eo-card__title">' . esc_html__( 'Problems in the file', 'rmd-events-organizer' ) . '</h2>';
 			if ( $skipped > 0 ) {
 				/* translators: %d: number of lines */
 				echo '<p>' . esc_html( sprintf( _n( '%d line cannot be imported. Correct the file and read it again, or import the rest.', '%d lines cannot be imported. Correct the file and read it again, or import the rest.', $skipped, 'rmd-events-organizer' ), $skipped ) ) . '</p>';
@@ -231,17 +186,18 @@ final class CsvImportPage {
 			}
 			echo '</tbody></table>';
 			self::more( count( $issues ) );
+			echo '</div>';
 		}
 
 		if ( [] === $units ) {
-			echo '<p><strong>' . esc_html__( 'The file contains nothing that can be imported.', 'rmd-events-organizer' ) . '</strong></p>';
+			echo '<div class="rmd-eo-card"><p><strong>' . esc_html__( 'The file contains nothing that can be imported.', 'rmd-events-organizer' ) . '</strong></p>';
 			MigrationPage::button( self::ACTION_DISCARD, __( 'Choose another file', 'rmd-events-organizer' ), 'secondary' );
+			echo '</div>';
 			return;
 		}
 
-		$dates = array_sum( array_map( static fn( array $unit ): int => count( $unit['entries'] ), $units ) );
 		/* translators: 1: number of events, 2: number of dates */
-		echo '<h3>' . esc_html( sprintf( __( '%1$d events with %2$d dates', 'rmd-events-organizer' ), count( $units ), $dates ) ) . '</h3>';
+		echo '<div class="rmd-eo-card"><h2 class="rmd-eo-card__title">' . esc_html( sprintf( __( '%1$d events with %2$d dates', 'rmd-events-organizer' ), count( $units ), $dates ) ) . '</h2>';
 		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Line', 'rmd-events-organizer' ) . '</th><th>' . esc_html__( 'Title', 'rmd-events-organizer' ) . '</th><th>' . esc_html__( 'Kind', 'rmd-events-organizer' ) . '</th><th>' . esc_html__( 'Dates', 'rmd-events-organizer' ) . '</th><th>' . esc_html__( 'Location', 'rmd-events-organizer' ) . '</th><th>' . esc_html__( 'Categories and tags', 'rmd-events-organizer' ) . '</th><th>' . esc_html__( 'Becomes', 'rmd-events-organizer' ) . '</th></tr></thead><tbody>';
 		$known = [];
 		foreach ( array_slice( $units, 0, self::PREVIEW ) as $unit ) {
@@ -257,9 +213,9 @@ final class CsvImportPage {
 				$location = sprintf( __( '%s (new)', 'rmd-events-organizer' ), $name );
 			}
 
-			$state = CsvImporter::find_event( (string) $unit['key'] ) > 0 ? __( 'is updated', 'rmd-events-organizer' ) : __( 'new', 'rmd-events-organizer' );
+			$state = CsvImporter::find_event( (string) $unit['key'] ) > 0 ? ImportPage::pill( __( 'is updated', 'rmd-events-organizer' ), 'update' ) : ImportPage::pill( __( 'new', 'rmd-events-organizer' ), 'new' );
 			if ( CsvPlanner::STATUS_DRAFT === $unit['status'] ) {
-				$state .= ', ' . __( 'draft', 'rmd-events-organizer' );
+				$state .= ' ' . ImportPage::pill( __( 'draft', 'rmd-events-organizer' ), 'draft' );
 			}
 
 			echo '<tr><td>' . esc_html( implode( ', ', array_slice( (array) $unit['lines'], 0, 3 ) ) . ( count( $unit['lines'] ) > 3 ? ' …' : '' ) ) . '</td>';
@@ -268,7 +224,7 @@ final class CsvImportPage {
 			echo '<td>' . esc_html( self::dates_text( (array) $unit['entries'] ) ) . '</td>';
 			echo '<td>' . esc_html( $location ) . '</td>';
 			echo '<td>' . esc_html( implode( ', ', array_merge( (array) $unit['categories'], (array) $unit['tags'] ) ) ) . '</td>';
-			echo '<td>' . esc_html( $state ) . '</td></tr>';
+			echo '<td>' . $state . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in ImportPage::pill().
 		}
 		echo '</tbody></table>';
 		self::more( count( $units ) );
@@ -279,11 +235,11 @@ final class CsvImportPage {
 			echo '<p class="description">' . esc_html( sprintf( _n( '%d event has no key: it is created again every time this file is imported.', '%d events have no key: they are created again every time this file is imported.', $without_key, 'rmd-events-organizer' ), $without_key ) ) . '</p>';
 		}
 
-		echo '<div class="rmd-eo-csv__actions">';
+		echo '<div class="rmd-eo-actions">';
 		/* translators: %d: number of events */
-		MigrationPage::button( self::ACTION_IMPORT, sprintf( _n( 'Import %d event', 'Import %d events', count( $units ), 'rmd-events-organizer' ), count( $units ) ), 'primary', '', [], true );
+		MigrationPage::button( ImportPage::ACTION_IMPORT, sprintf( _n( 'Import %d event', 'Import %d events', count( $units ), 'rmd-events-organizer' ), count( $units ) ), 'primary', '', [], true );
 		MigrationPage::button( self::ACTION_DISCARD, __( 'Choose another file', 'rmd-events-organizer' ), 'secondary', '', [], true );
-		echo '</div>';
+		echo '</div></div>';
 	}
 
 	private static function more( int $total ): void {
@@ -355,21 +311,6 @@ final class CsvImportPage {
 		return $code;
 	}
 
-	private static function note_text( string $code, string $arg ): string {
-		switch ( $code ) {
-			case CsvImporter::NOTE_IMAGE:
-				/* translators: %s: value found in the file */
-				return sprintf( __( 'the image “%s” was not found in the media library.', 'rmd-events-organizer' ), $arg );
-			case CsvImporter::NOTE_LANGUAGE:
-				/* translators: %s: value found in the file */
-				return sprintf( __( 'the language “%s” does not exist; the default language was used.', 'rmd-events-organizer' ), $arg );
-			case CsvImporter::NOTE_FAILED:
-				/* translators: %s: error message */
-				return sprintf( __( 'could not be saved (%s).', 'rmd-events-organizer' ), $arg );
-		}
-		return $code;
-	}
-
 	private static function is_german(): bool {
 		return 0 === strpos( (string) get_user_locale(), 'de' );
 	}
@@ -379,108 +320,55 @@ final class CsvImportPage {
 	/* ------------------------------------------------------------------ */
 
 	public static function handle_upload(): void {
-		self::guard( self::ACTION_UPLOAD );
+		ImportPage::guard( self::ACTION_UPLOAD );
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Verified in guard(); the upload is only read, never stored.
 		$file = isset( $_FILES[ self::FIELD ] ) && is_array( $_FILES[ self::FIELD ] ) ? $_FILES[ self::FIELD ] : [];
 		// phpcs:enable
 		$path = (string) ( $file['tmp_name'] ?? '' );
 		if ( UPLOAD_ERR_OK !== (int) ( $file['error'] ?? UPLOAD_ERR_NO_FILE ) || '' === $path || ! is_uploaded_file( $path ) ) {
-			self::back( [ 'state' => 'upload' ] );
+			ImportPage::back( ImportPage::TAB_CSV, [ 'state' => 'upload' ] );
 		}
 		if ( (int) ( $file['size'] ?? 0 ) > self::MAX_SIZE ) {
-			self::back( [ 'state' => 'size' ] );
+			ImportPage::back( ImportPage::TAB_CSV, [ 'state' => 'size' ] );
 		}
 		$text = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local temporary file.
 		if ( false === $text ) {
-			self::back( [ 'state' => 'upload' ] );
+			ImportPage::back( ImportPage::TAB_CSV, [ 'state' => 'upload' ] );
 		}
 
 		$parsed = CsvReader::parse( (string) $text );
 		if ( '' !== $parsed['error'] ) {
-			self::back( [ 'state' => $parsed['error'] ] );
+			ImportPage::back( ImportPage::TAB_CSV, [ 'state' => $parsed['error'] ] );
 		}
 		$plan = CsvPlanner::plan( $parsed['rows'] );
 
-		delete_transient( self::RESULT . get_current_user_id() );
-		set_transient(
-			self::PLAN . get_current_user_id(),
+		ImportPage::set_plan(
+			ImportPage::TAB_CSV,
 			[
 				'file'    => sanitize_file_name( (string) ( $file['name'] ?? '' ) ),
 				'unknown' => array_map( 'sanitize_text_field', $parsed['unknown'] ),
 				'units'   => $plan['units'],
 				'issues'  => $plan['issues'],
-			],
-			HOUR_IN_SECONDS
+			]
 		);
-		self::back();
-	}
-
-	public static function handle_import(): void {
-		self::guard( self::ACTION_IMPORT );
-
-		$user = get_current_user_id();
-		$plan = get_transient( self::PLAN . $user );
-		if ( ! is_array( $plan ) || empty( $plan['units'] ) ) {
-			self::back( [ 'state' => 'expired' ] );
-		}
-		$units  = (array) $plan['units'];
-		$offset = isset( $_REQUEST['offset'] ) ? absint( $_REQUEST['offset'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified in guard().
-		$total  = $offset > 0 ? get_transient( self::RESULT . $user ) : [];
-		$total  = is_array( $total ) ? $total : [];
-		if ( function_exists( 'set_time_limit' ) ) {
-			set_time_limit( 120 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- A batch of an import may take longer than a page view.
-		}
-
-		$result = CsvImporter::import( array_slice( $units, $offset, self::BATCH ) );
-		foreach ( [ 'created', 'updated', 'locations', 'terms' ] as $number ) {
-			$total[ $number ] = (int) ( $total[ $number ] ?? 0 ) + $result[ $number ];
-		}
-		$total['notes'] = array_merge( (array) ( $total['notes'] ?? [] ), $result['notes'] );
-		set_transient( self::RESULT . $user, $total, HOUR_IN_SECONDS );
-
-		$next = $offset + self::BATCH;
-		if ( $next >= count( $units ) ) {
-			delete_transient( self::PLAN . $user );
-			self::back( [ 'state' => 'done' ] );
-		}
-		MigrationPage::forward(
-			wp_nonce_url( admin_url( 'admin-post.php?action=' . self::ACTION_IMPORT . '&offset=' . $next ), self::ACTION_IMPORT ),
-			/* translators: 1: number of events done, 2: total number of events */
-			sprintf( __( 'Importing … %1$d of %2$d events.', 'rmd-events-organizer' ), $next, count( $units ) )
-		);
+		ImportPage::back( ImportPage::TAB_CSV );
 	}
 
 	public static function handle_discard(): void {
-		self::guard( self::ACTION_DISCARD );
-		delete_transient( self::PLAN . get_current_user_id() );
-		self::back();
+		ImportPage::guard( self::ACTION_DISCARD );
+		ImportPage::discard_plan();
+		ImportPage::back( ImportPage::TAB_CSV );
 	}
 
 	public static function handle_template(): void {
-		self::guard( self::ACTION_TEMPLATE );
+		ImportPage::guard( self::ACTION_TEMPLATE );
 
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="events.csv"' );
 		// The mark at the start makes spreadsheet programs read the umlauts correctly.
 		echo "\xEF\xBB\xBF" . CsvReader::header( self::is_german() ) . "\r\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A CSV file made of fixed column names.
-		exit;
-	}
-
-	private static function guard( string $action ): void {
-		if ( ! Capabilities::current_user_can() ) {
-			wp_die( esc_html__( 'You are not allowed to import events.', 'rmd-events-organizer' ) );
-		}
-		check_admin_referer( $action );
-	}
-
-	/**
-	 * @param array<string, string> $args
-	 * @return never
-	 */
-	private static function back( array $args = [] ): void {
-		wp_safe_redirect( self::url( $args ) );
 		exit;
 	}
 }

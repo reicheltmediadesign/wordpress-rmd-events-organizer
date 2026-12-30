@@ -234,8 +234,20 @@ final class CsvPlanner {
 			return 'daily_needs_end';
 		}
 
+		return self::single_entry( $start_date, $end_date, $start, $end, $daily );
+	}
+
+	/**
+	 * A date as an entry of a schedule.
+	 *
+	 * @param string $start "HH:MM", '' for all day.
+	 * @param string $end   "HH:MM" or ''.
+	 * @param bool   $daily Over several days: the times apply to every day.
+	 * @return array<string, mixed>
+	 */
+	public static function single_entry( string $start_date, string $end_date, string $start, string $end, bool $daily = false ): array {
 		return [
-			// The same date keeps its id when the file is imported again.
+			// The same date keeps its id when it is imported again.
 			'id'         => substr( md5( $start_date . '|' . $start ), 0, 8 ),
 			'type'       => 'single',
 			'start_date' => $start_date,

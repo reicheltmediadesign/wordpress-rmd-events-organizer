@@ -1,6 +1,6 @@
 <?php
 /**
- * Events → Import: brings events, locations, categories and tags over from
+ * Events → Events Manager: brings events, locations, categories and tags over from
  * Events Manager. Shows a preview first; the import itself only reads the
  * old data, can be repeated and can be undone.
  *
@@ -52,7 +52,7 @@ final class MigrationPage {
 		add_submenu_page(
 			'edit.php?post_type=' . PostTypes::EVENT,
 			__( 'Import from Events Manager', 'rmd-events-organizer' ),
-			__( 'Import', 'rmd-events-organizer' ),
+			__( 'Events Manager', 'rmd-events-organizer' ),
 			self::CAP,
 			self::SLUG,
 			[ self::class, 'render' ]
