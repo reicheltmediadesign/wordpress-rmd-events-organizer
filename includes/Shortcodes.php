@@ -2,7 +2,7 @@
 /**
  * Shortcodes mirroring the blocks.
  *
- * [rmd_events scope="upcoming|past|all|today|tomorrow|month|next-month" from="" to="" limit="10" kind="event|market" category="" exclude_category="" tag="" location="" unique="yes|no" order="asc|desc" group="month|year" show="date,time,location,stall,excerpt,image,category" pagination="yes|no" empty="" style="default|cards|plain" class=""]
+ * [rmd_events scope="upcoming|past|all|today|tomorrow|month|next-month" from="" to="" limit="10" kind="event|market" category="" exclude_category="" tag="" location="" event="" unique="yes|no" order="asc|desc" group="month|year" show="date,time,location,stall,excerpt,image,category" badge="yes|no" pagination="yes|no" empty="" style="default|cards|plain" class=""]
  * [rmd_markets …]                      Same attributes; lists market dates only.
  * [rmd_events_calendar size="full|mini" style="default|tiles|plain" month="YYYY-MM" kind="" category="" tag="" location="" class=""]
  * [rmd_event id="123" title="yes|no" style="default|banner|plain" class=""]
@@ -48,10 +48,12 @@ final class Shortcodes {
 				'exclude_category' => '',
 				'tag'              => '',
 				'location'         => '',
+				'event'            => '',
 				'unique'           => 'no',
 				'order'            => '',
 				'group'            => '',
 				'show'             => '',
+				'badge'            => 'yes',
 				'pagination'       => 'no',
 				'empty'            => '',
 				'style'            => '',
@@ -155,10 +157,12 @@ final class Shortcodes {
 			'exclude_category' => sanitize_text_field( (string) ( $atts['exclude_category'] ?? '' ) ),
 			'tag'              => sanitize_text_field( (string) ( $atts['tag'] ?? '' ) ),
 			'location'         => absint( $atts['location'] ?? 0 ),
+			'event_id'         => absint( $atts['event'] ?? 0 ),
 			'unique'           => self::to_bool( (string) ( $atts['unique'] ?? '' ) ),
 			'order'            => sanitize_key( $atts['order'] ?? '' ),
 			'group'            => sanitize_key( $atts['group'] ?? '' ),
 			'show'             => sanitize_text_field( (string) ( $atts['show'] ?? '' ) ),
+			'badge'            => self::to_bool( (string) ( $atts['badge'] ?? 'yes' ) ),
 			'pagination'       => self::to_bool( (string) ( $atts['pagination'] ?? '' ) ),
 			'empty_text'       => sanitize_text_field( (string) ( $atts['empty'] ?? '' ) ),
 			'style'            => sanitize_key( $atts['style'] ?? '' ),

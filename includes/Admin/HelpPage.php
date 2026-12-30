@@ -58,7 +58,7 @@ final class HelpPage {
 		}
 
 		echo '<h2>' . esc_html__( 'Many events at once', 'rmd-events-organizer' ) . '</h2>';
-		echo '<p>' . esc_html( sprintf( /* translators: %s: name of the menu */ __( 'To create many events at once from a table, use %s → CSV import. The page lists the columns and offers a template.', 'rmd-events-organizer' ), $menu ) ) . '</p>';
+		echo '<p>' . esc_html( sprintf( /* translators: %s: name of the menu */ __( 'To create many events at once, use %s → Import: from a table (tab “CSV file”, which lists the columns and offers a template) or from dates typed or pasted as text, one per line (tab “List of dates”).', 'rmd-events-organizer' ), $menu ) ) . '</p>';
 
 		echo '<h2>' . esc_html__( 'Showing events on the website', 'rmd-events-organizer' ) . '</h2>';
 		echo '<p>' . esc_html__( 'In the block editor add one of these blocks. Each block has its options in the sidebar.', 'rmd-events-organizer' ) . '</p><ul class="ul-disc">';
@@ -97,10 +97,12 @@ final class HelpPage {
 		self::row( 'category, tag', __( 'Slugs, several separated by commas.', 'rmd-events-organizer' ) );
 		self::row( 'exclude_category', __( 'Categories to leave out.', 'rmd-events-organizer' ) );
 		self::row( 'location', __( 'Id of a location.', 'rmd-events-organizer' ) );
+		self::row( 'event', __( 'Id of an event: only its dates.', 'rmd-events-organizer' ) );
 		self::row( 'kind', __( 'event or market.', 'rmd-events-organizer' ) );
 		self::row( 'unique', __( 'yes: each event only once, with its next date.', 'rmd-events-organizer' ) );
 		self::row( 'group', __( 'month or year: adds headings.', 'rmd-events-organizer' ) );
 		self::row( 'show', __( 'Parts to show: date, time, location, stall, excerpt, image, category.', 'rmd-events-organizer' ) );
+		self::row( 'badge', __( 'no: without the calendar sheet beside each date.', 'rmd-events-organizer' ) );
 		self::row( 'pagination', __( 'yes: links to earlier and later dates.', 'rmd-events-organizer' ) );
 		self::row( 'empty', __( 'Text shown when there are no dates.', 'rmd-events-organizer' ) );
 		self::row( 'style', __( 'Look: default, cards or plain. The calendar knows default, tiles and plain, [rmd_event] default, banner and plain.', 'rmd-events-organizer' ) );

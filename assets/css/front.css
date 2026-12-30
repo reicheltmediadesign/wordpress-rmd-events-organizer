@@ -19,7 +19,8 @@
  *   --rmd-eo-accent-fill   Fill of marked days in the small calendar (plain look: none).
  *   --rmd-eo-accent-text   Text of marked days in the small calendar.
  *   --rmd-eo-surface       Background of cards, calendars and boxes (default: white).
- *   --rmd-eo-on-surface    Text on that background (default: inherited).
+ *   --rmd-eo-on-surface    Text on that background (default: a near black).
+ *   --rmd-eo-link          Links in cards and boxes (default: the text colour there).
  *   --rmd-eo-shadow        Shadow of cards, calendars and boxes.
  *   --rmd-eo-border        Lines between items and calendar cells.
  *   --rmd-eo-muted         Secondary text.
@@ -35,7 +36,7 @@
 	--rmd-eo-accent: currentcolor;
 	--rmd-eo-on-accent: #fff;
 	--rmd-eo-surface: #fff;
-	--rmd-eo-on-surface: inherit;
+	--rmd-eo-on-surface: #1d2327;
 	--rmd-eo-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(0, 0, 0, 0.08);
 	--rmd-eo-border: rgba(128, 128, 128, 0.35);
 	--rmd-eo-muted: rgba(128, 128, 128, 1);
@@ -575,6 +576,14 @@
 .rmd-eo-event--banner .rmd-eo-event__facts dt {
 	color: var(--rmd-eo-muted);
 	font-weight: 600;
+}
+
+/* Cards and boxes have their own background: a link colour made for the
+   background of the theme may not be readable on it. */
+.rmd-eo.rmd-eo-event--default a,
+.rmd-eo.rmd-eo-event--banner a,
+.rmd-eo.rmd-eo-list--cards .rmd-eo-item a {
+	color: var(--rmd-eo-link, inherit);
 }
 
 /* Banner: the dates on the accent colour, the rest below. */

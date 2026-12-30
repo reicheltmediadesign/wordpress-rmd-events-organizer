@@ -114,16 +114,32 @@ export function PostSelect( { label, value, items, noneLabel, onChange } ) {
 }
 
 /**
- * Filters shared by lists and calendars: category, tag, location.
+ * Filters shared by lists and calendars: category, tag, location. Lists can
+ * also be narrowed to the dates of one event.
  *
  * @param {Object}   props
  * @param {Object}   props.attributes
  * @param {Function} props.setAttributes
  * @param {Object}   props.choices
+ * @param {boolean}  props.withEvent     True to offer the choice of one event.
  */
-export function FilterControls( { attributes, setAttributes, choices } ) {
+export function FilterControls( {
+	attributes,
+	setAttributes,
+	choices,
+	withEvent = false,
+} ) {
 	return (
 		<>
+			{ withEvent && choices.events.length > 0 && (
+				<PostSelect
+					label={ __( 'Event', 'rmd-events-organizer' ) }
+					value={ attributes.eventId }
+					items={ choices.events }
+					noneLabel={ __( 'All', 'rmd-events-organizer' ) }
+					onChange={ ( eventId ) => setAttributes( { eventId } ) }
+				/>
+			) }
 			<TermSelect
 				label={ __( 'Category', 'rmd-events-organizer' ) }
 				value={ attributes.category }
@@ -274,6 +290,19 @@ export function ListControls( { attributes, setAttributes, isMarket } ) {
 					/>
 				) ) }
 			</BaseControl>
+			<ToggleControl
+				label={ __(
+					'Calendar sheet beside each date',
+					'rmd-events-organizer'
+				) }
+				help={ __(
+					'Switch off for a simple list of text.',
+					'rmd-events-organizer'
+				) }
+				checked={ attributes.badge }
+				onChange={ ( badge ) => setAttributes( { badge } ) }
+				__nextHasNoMarginBottom
+			/>
 			<ToggleControl
 				label={ __(
 					'Links to earlier and later dates',

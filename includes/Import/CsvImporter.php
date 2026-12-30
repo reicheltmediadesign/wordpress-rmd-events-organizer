@@ -1,6 +1,7 @@
 <?php
 /**
- * Creates events from the units CsvPlanner built out of a CSV file. An event
+ * Creates events from the units CsvPlanner built out of a CSV file, or
+ * Domain\Text\DateLines out of a list of dates. An event
  * that has a key remembers it, so importing the file again updates the event
  * instead of creating it a second time.
  *
@@ -132,12 +133,20 @@ final class CsvImporter {
 		}
 
 		$location = (int) ( $existing ? get_post_meta( $post_id, Meta::LOCATION, true ) : 0 );
-		if ( '' !== $unit['location']['name'] && Modules::is_on( Modules::LOCATIONS ) ) {
+		if ( ! empty( $unit['location_id'] ) && Modules::is_on( Modules::LOCATIONS ) && PostTypes::LOCATION === get_post_type( (int) $unit['location_id'] ) ) {
+			$location = (int) $unit['location_id'];
+		} elseif ( '' !== $unit['location']['name'] && Modules::is_on( Modules::LOCATIONS ) ) {
 			$location = self::find_location( (string) $unit['location']['name'] );
 			if ( 0 === $location ) {
 				$location             = LocationRepository::create( (string) $unit['location']['name'], Meta::validator()->normalize_address( $unit['location'] )['data'] );
 				$result['locations'] += $location > 0 ? 1 : 0;
 			}
+		}
+
+		// A text beside a date becomes its note, unless the date already has one.
+		$overrides = (array) ( $stored['overrides'] ?? [] );
+		foreach ( (array) ( $unit['notes'] ?? [] ) as $id => $text ) {
+			$overrides[ $id ] = (array) ( $overrides[ $id ] ?? [] ) + [ 'note' => (string) $text ];
 		}
 
 		EventRepository::write(
@@ -148,7 +157,7 @@ final class CsvImporter {
 				'schedule'    => Meta::validator()->normalize_schedule(
 					[
 						'entries'   => $unit['entries'],
-						'overrides' => (array) ( $stored['overrides'] ?? [] ),
+						'overrides' => $overrides,
 					]
 				)['data'],
 				'details'     => Meta::validator()->normalize_details( $details, $kind )['data'],

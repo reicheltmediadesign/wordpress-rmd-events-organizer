@@ -32,7 +32,8 @@ final class ListRenderer {
 
 	/**
 	 * @param array $args Query arguments of OccurrenceQuery::find() plus:
-	 *                    show (list of self::PARTS), group, pagination (bool),
+	 *                    show (list of self::PARTS), badge (bool, the calendar
+	 *                    sheet beside each date), group, pagination (bool),
 	 *                    empty_text, class, heading_level (2-6), style (one of
 	 *                    Domain\Settings::LIST_STYLES).
 	 */
@@ -45,6 +46,7 @@ final class ListRenderer {
 		$limit   = (int) ( $args['limit'] ?? 0 );
 		$limit   = $limit > 0 ? $limit : (int) ( ( (array) Settings::get( 'display', [] ) )['list_limit'] ?? 10 );
 		$paged   = ! empty( $args['pagination'] );
+		$badge   = ! isset( $args['badge'] ) || ! empty( $args['badge'] );
 		$page    = $paged ? max( 1, absint( $_GET[ self::PAGE_VAR ] ?? 1 ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only paging.
 		$day     = self::requested_day( $args );
 		$heading = '';
@@ -71,7 +73,7 @@ final class ListRenderer {
 
 		$result = OccurrenceQuery::find( $query );
 		$style  = SettingsData::style( (string) ( $args['style'] ?? '' ), SettingsData::LIST_STYLES );
-		$class  = trim( 'rmd-eo rmd-eo-list rmd-eo-list--' . $style . ' ' . ( $args['class'] ?? '' ) );
+		$class  = trim( 'rmd-eo rmd-eo-list rmd-eo-list--' . $style . ( $badge ? '' : ' rmd-eo-list--no-badge' ) . ' ' . ( $args['class'] ?? '' ) );
 
 		if ( [] === $result['items'] ) {
 			$text = '' !== (string) ( $args['empty_text'] ?? '' ) ? (string) $args['empty_text'] : __( 'There are no dates at the moment.', 'rmd-events-organizer' );
@@ -94,7 +96,7 @@ final class ListRenderer {
 				$open    = true;
 				$current = $label;
 			}
-			$html .= self::item( $occurrence, $show, '' !== $label ? $level + 1 : $level );
+			$html .= self::item( $occurrence, $show, '' !== $label ? $level + 1 : $level, $badge );
 		}
 		$html .= '</ul>';
 
@@ -111,8 +113,9 @@ final class ListRenderer {
 	/**
 	 * @param array<string, mixed> $occurrence
 	 * @param list<string>         $show
+	 * @param bool                 $badge False to leave out the calendar sheet.
 	 */
-	public static function item( array $occurrence, array $show, int $level = 3 ): string {
+	public static function item( array $occurrence, array $show, int $level = 3, bool $badge = true ): string {
 		$event_id = (int) $occurrence['event_id'];
 		$classes  = [ 'rmd-eo-item', 'rmd-eo-item--' . sanitize_html_class( (string) $occurrence['kind'] ) ];
 		if ( $occurrence['cancelled'] ) {
@@ -138,7 +141,7 @@ final class ListRenderer {
 			'' !== $color ? ' style="--rmd-eo-event-color:' . esc_attr( $color ) . '"' : ''
 		);
 
-		if ( in_array( 'date', $show, true ) ) {
+		if ( $badge && in_array( 'date', $show, true ) ) {
 			$html .= sprintf(
 				'<div class="rmd-eo-item__badge" aria-hidden="true">%s</div>',
 				self::badge( (string) $occurrence['start_date'] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in badge().

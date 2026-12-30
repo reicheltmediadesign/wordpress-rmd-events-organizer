@@ -10,7 +10,7 @@ A lean WordPress plugin for events and market dates: enter dates once, show them
 - **Locations** with address, reusable across events. A new location can be typed directly into the event form.
 - **Categories with colours and tags** to filter lists and calendars.
 - **Calendar downloads** (.ics) for upcoming dates and schema.org structured data for search engines.
-- **CSV import.** Creates many events or market dates at once from a table, with a preview before anything is written.
+- **Import.** Creates many events or market dates at once, from a table (CSV) or from a list of dates pasted as text, with a preview before anything is written.
 - **Import from Events Manager.** Copies events, series, locations, categories and tags, even when that plugin has already been deleted, and changes its shortcodes, blocks, widgets and menu items to those of this plugin. Every step can be undone; removing the old data at the end is optional.
 - **Only what a site needs.** Locations, market dates, the calendar and the import are components that can be switched off.
 - **Works with page caches and without JavaScript.** Month navigation and the small calendar are plain links that a small script upgrades.
@@ -57,10 +57,12 @@ Every block comes in three looks. Choose one under **Styles** in the block sideb
 | `category`, `tag` | Slugs, several separated by commas | – |
 | `exclude_category` | Category slugs to leave out | – |
 | `location` | Id of a location | – |
+| `event` | Id of an event: only its dates | – |
 | `unique` | `yes`: each event once, with its next date | `no` |
 | `order` | `asc` or `desc` | by scope |
 | `group` | `month` or `year`: adds headings | – |
 | `show` | `date`, `time`, `location`, `stall`, `excerpt`, `image`, `category` | `date,time,location` |
+| `badge` | `no`: without the calendar sheet beside each date | `yes` |
 | `pagination` | `yes`: links to earlier and later dates | `no` |
 | `empty` | Text shown when there are no dates | – |
 | `style` | `default`, `cards` or `plain` | `default` |
@@ -84,9 +86,29 @@ Days in the small calendar link to the page chosen under **Settings → Events p
 
 With Polylang active, events, categories and tags have a language and can be translated like pages. Lists and calendars show the events in the language of the page they are on; a single event placed with the block **Event Details** is shown in any language. Locations are shared by all languages. Events without a language do not appear in lists, so assign one to existing events when Polylang asks for it.
 
-## CSV import
+## Import
 
-**Events → CSV import** creates events and market dates from a CSV file, for example a list of the year's markets. Choose the file to get a preview: it lists the events that would be created, and every line that cannot be used with the reason. Nothing is written before you confirm. **Download a template** gives you a file with all column names.
+**Events → Import** creates many events at once, from a CSV file or from a list of dates.
+
+### List of dates
+
+On the tab **List of dates**, type or paste dates as text, one per line, the way they are written in a letter or on a poster:
+
+```
+Mittwoch, 27. Januar um 17:30 Uhr
+Sonntag, 07. Februar 11:30 Uhr
+10.02.2027, 17:30–19:00 Uhr Premiere
+```
+
+**Read the dates** shows what was recognised and which lines were not understood. You then decide whether the dates belong to **one event** or become **separate events**, and give the name, location, category and status. Nothing is created before that.
+
+- The day can be written as `27.01.2027`, `27.1.`, `27. Januar`, `27 January` or `2027-01-27`. A date without a year is the next such day; a weekday in front decides between years and is checked against the date. A year can also be set for all lines.
+- The time as `17:30`, `17.30 Uhr` or `17 Uhr`, with an end as `17:30–19:00` or `17 bis 19 Uhr`. Without a time the date is all day.
+- Text after the time becomes the note of that date (one event) or the name of the event (separate events).
+
+### CSV file
+
+The tab **CSV file** creates events and market dates from a CSV file, for example a list of the year's markets. Choose the file to get a preview: it lists the events that would be created, and every line that cannot be used with the reason. Nothing is written before you confirm. **Download a template** gives you a file with all column names.
 
 Every line is one date. The first line names the columns; only `title` and `date` are needed, the order does not matter. The German names in brackets work as well.
 
@@ -191,7 +213,8 @@ These custom properties adjust the looks; set them on `.rmd-eo`:
 | `--rmd-eo-accent-fill` | Fill of marked days in the small calendar (plain look: none) |
 | `--rmd-eo-accent-text` | Text of marked days in the small calendar |
 | `--rmd-eo-surface` | Background of cards, calendars and boxes (default: white) |
-| `--rmd-eo-on-surface` | Text on that background (default: inherited) |
+| `--rmd-eo-on-surface` | Text on that background (default: a near black) |
+| `--rmd-eo-link` | Links in cards and boxes (default: the text colour there) |
 | `--rmd-eo-shadow` | Shadow of cards, calendars and boxes |
 | `--rmd-eo-border` | Lines between items and calendar cells |
 | `--rmd-eo-muted` | Secondary text |

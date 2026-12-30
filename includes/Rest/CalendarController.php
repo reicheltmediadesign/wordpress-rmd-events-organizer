@@ -19,6 +19,7 @@ use RMD\EventsOrganizer\Modules;
 use RMD\EventsOrganizer\Polylang;
 use RMD\EventsOrganizer\PostTypes;
 use RMD\EventsOrganizer\Render\CalendarRenderer;
+use RMD\EventsOrganizer\Repository\EventRepository;
 use RMD\EventsOrganizer\Repository\LocationRepository;
 use RMD\EventsOrganizer\Taxonomies;
 use WP_Error;
@@ -137,6 +138,7 @@ final class CalendarController {
 			$events[] = [
 				'id'    => (int) $post->ID,
 				'title' => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
+				'kind'  => EventRepository::kind( (int) $post->ID ),
 			];
 		}
 
