@@ -199,6 +199,19 @@ export function ListControls( { attributes, setAttributes, isMarket } ) {
 		setAttributes( { show: next } );
 	};
 
+	// "pagination" switches paging on; blocks saved before the two links could
+	// be chosen separately have only that attribute and keep both links.
+	const pagePrev =
+		!! attributes.pagination && attributes.paginationPrev !== false;
+	const pageNext =
+		!! attributes.pagination && attributes.paginationNext !== false;
+	const setPaging = ( prev, next ) =>
+		setAttributes( {
+			pagination: prev || next,
+			paginationPrev: prev,
+			paginationNext: next,
+		} );
+
 	return (
 		<>
 			<SelectControl
@@ -304,12 +317,15 @@ export function ListControls( { attributes, setAttributes, isMarket } ) {
 				__nextHasNoMarginBottom
 			/>
 			<ToggleControl
-				label={ __(
-					'Links to earlier and later dates',
-					'rmd-events-organizer'
-				) }
-				checked={ attributes.pagination }
-				onChange={ ( pagination ) => setAttributes( { pagination } ) }
+				label={ __( 'Link to earlier dates', 'rmd-events-organizer' ) }
+				checked={ pagePrev }
+				onChange={ ( value ) => setPaging( value, pageNext ) }
+				__nextHasNoMarginBottom
+			/>
+			<ToggleControl
+				label={ __( 'Link to later dates', 'rmd-events-organizer' ) }
+				checked={ pageNext }
+				onChange={ ( value ) => setPaging( pagePrev, value ) }
 				__nextHasNoMarginBottom
 			/>
 			<TextControl

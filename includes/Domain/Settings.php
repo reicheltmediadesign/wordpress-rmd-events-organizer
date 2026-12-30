@@ -16,6 +16,12 @@ final class Settings {
 	public const MAX_HORIZON = 60;
 	public const MAX_LIMIT   = 100;
 
+	/** Default name of the form field the contact link fills (the subject field of Contact Form 7). */
+	public const CONTACT_FIELD = 'your-subject';
+
+	/** Query variables of WordPress that would break the contact page when used as field name. */
+	private const RESERVED_FIELDS = [ 'name', 'p', 'page', 'paged', 'page_id', 'pagename', 's', 'm', 'w', 'cat', 'tag', 'author', 'year', 'monthnum', 'day', 'hour', 'minute', 'second', 'error', 'feed', 'post_type', 'attachment', 'preview', 'order', 'orderby', 'search', 'tb', 'embed', 'lang' ];
+
 	/** Looks of lists, calendars and event details; the first one is the default. */
 	public const LIST_STYLES     = [ 'default', 'cards', 'plain' ];
 	public const CALENDAR_STYLES = [ 'default', 'tiles', 'plain' ];
@@ -38,6 +44,10 @@ final class Settings {
 			'pages'               => [
 				'events'  => 0,
 				'markets' => 0,
+				'contact' => 0,
+			],
+			'contact'             => [
+				'field' => self::CONTACT_FIELD,
 			],
 			'display'             => [
 				'list_limit'      => 10,
@@ -97,6 +107,7 @@ final class Settings {
 		foreach ( $result['pages'] as $page => $id ) {
 			$result['pages'][ $page ] = max( 0, $id );
 		}
+		$result['contact']['field'] = self::field_name( $result['contact']['field'] );
 
 		return $result;
 	}
@@ -111,6 +122,19 @@ final class Settings {
 		$value = (string) preg_replace( '#-*/+-*#', '/', $value );
 		$value = (string) preg_replace( '/-{2,}/', '-', $value );
 		return substr( trim( $value, '/-' ), 0, 100 );
+	}
+
+	/**
+	 * Name of a form field that can be filled through the address of a page
+	 * ("your-subject"). Anything else, and names WordPress uses itself,
+	 * fall back to the default.
+	 */
+	public static function field_name( string $value ): string {
+		$value = trim( $value );
+		if ( 1 !== preg_match( '/^[A-Za-z][A-Za-z0-9_-]{0,59}$/', $value ) || in_array( strtolower( $value ), self::RESERVED_FIELDS, true ) ) {
+			return self::CONTACT_FIELD;
+		}
+		return $value;
 	}
 
 	/**

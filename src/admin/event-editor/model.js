@@ -109,6 +109,7 @@ export function normalizeData( raw ) {
 		},
 		details: {
 			status: 'scheduled',
+			contact: false,
 			organizer_name: '',
 			organizer_url: '',
 			info_url: '',

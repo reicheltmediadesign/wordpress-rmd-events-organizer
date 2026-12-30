@@ -112,6 +112,19 @@ final class SettingsPage {
 		self::field( 'permalinks.location_public', __( 'Location pages', 'rmd-events-organizer' ), 'pages', 'checkbox', [ 'checkbox_label' => __( 'Locations have their own public page', 'rmd-events-organizer' ) ] );
 		self::field( 'permalinks.location_slug', __( 'Address of locations', 'rmd-events-organizer' ), 'pages', 'slug' );
 
+		add_settings_section( 'contact', __( 'Contact link', 'rmd-events-organizer' ), [ self::class, 'contact_intro' ], $page );
+		self::field( 'pages.contact', __( 'Contact page', 'rmd-events-organizer' ), 'contact', 'page', [ 'description' => __( 'The page with your contact form. Without a page no contact links are shown.', 'rmd-events-organizer' ) ] );
+		self::field(
+			'contact.field',
+			__( 'Name of the form field', 'rmd-events-organizer' ),
+			'contact',
+			'text',
+			[
+				/* translators: %s: example of a form tag, do not translate */
+				'description' => sprintf( __( 'The field that receives the name and date of the event. The form has to accept values from the address of the page; in Contact Form 7 add “default:get” to the field, for example %s.', 'rmd-events-organizer' ), '[text your-subject default:get]' ),
+			]
+		);
+
 		add_settings_section( 'access', __( 'Access', 'rmd-events-organizer' ), [ self::class, 'access_intro' ], $page );
 		self::field( 'roles', __( 'Roles that may manage events', 'rmd-events-organizer' ), 'access', 'roles' );
 
@@ -125,6 +138,10 @@ final class SettingsPage {
 
 	public static function pages_intro(): void {
 		echo '<p>' . esc_html__( 'Changing an address changes the links of all events. Visitors and search engines that know the old links will no longer find them.', 'rmd-events-organizer' ) . '</p>';
+	}
+
+	public static function contact_intro(): void {
+		echo '<p>' . esc_html__( 'Events can show a link “Enquire about this date” at each upcoming date. It opens the contact page and fills in the name and date of the event. Switch it on per event under “Details”.', 'rmd-events-organizer' ) . '</p>';
 	}
 
 	public static function access_intro(): void {
@@ -184,6 +201,10 @@ final class SettingsPage {
 					(int) ( $args['min'] ?? 0 ),
 					(int) ( $args['max'] ?? 999 )
 				);
+				break;
+
+			case 'text':
+				printf( '<input type="text" id="%s" name="%s" value="%s" class="regular-text code">', esc_attr( $id ), esc_attr( $name ), esc_attr( (string) $value ) );
 				break;
 
 			case 'select':

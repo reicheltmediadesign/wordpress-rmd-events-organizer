@@ -95,6 +95,8 @@ final class Blocks {
 				'show'             => array_map( 'sanitize_key', (array) ( $attributes['show'] ?? [] ) ),
 				'badge'            => ! isset( $attributes['badge'] ) || ! empty( $attributes['badge'] ),
 				'pagination'       => ! empty( $attributes['pagination'] ),
+				'pagination_prev'  => ! isset( $attributes['paginationPrev'] ) || ! empty( $attributes['paginationPrev'] ),
+				'pagination_next'  => ! isset( $attributes['paginationNext'] ) || ! empty( $attributes['paginationNext'] ),
 				'empty_text'       => sanitize_text_field( (string) ( $attributes['emptyText'] ?? '' ) ),
 				'follow_day'       => empty( $attributes['isPreview'] ),
 				'style'            => self::style( $attributes ),

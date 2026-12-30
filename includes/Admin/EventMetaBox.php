@@ -19,6 +19,7 @@ use RMD\EventsOrganizer\PostTypes;
 use RMD\EventsOrganizer\Repository\EventRepository;
 use RMD\EventsOrganizer\Repository\LocationRepository;
 use RMD\EventsOrganizer\Rest\CalendarController;
+use RMD\EventsOrganizer\Settings;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -155,6 +156,7 @@ final class EventMetaBox {
 			'weekdays'    => $weekdays,
 			'startOfWeek' => (int) get_option( 'start_of_week', 1 ),
 			'modules'     => Modules::states(),
+			'contactPage' => (int) ( ( (array) Settings::get( 'pages', [] ) )['contact'] ?? 0 ) > 0,
 			'locations'   => $locations,
 			'previewPath' => '/' . CalendarController::NAMESPACE . '/preview',
 			'limits'      => [

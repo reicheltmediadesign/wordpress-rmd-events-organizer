@@ -2,7 +2,7 @@
 /**
  * Shortcodes mirroring the blocks.
  *
- * [rmd_events scope="upcoming|past|all|today|tomorrow|month|next-month" from="" to="" limit="10" kind="event|market" category="" exclude_category="" tag="" location="" event="" unique="yes|no" order="asc|desc" group="month|year" show="date,time,location,stall,excerpt,image,category" badge="yes|no" pagination="yes|no" empty="" style="default|cards|plain" class=""]
+ * [rmd_events scope="upcoming|past|all|today|tomorrow|month|next-month" from="" to="" limit="10" kind="event|market" category="" exclude_category="" tag="" location="" event="" unique="yes|no" order="asc|desc" group="month|year" show="date,time,location,stall,excerpt,image,category" badge="yes|no" pagination="yes|no|earlier|later" empty="" style="default|cards|plain" class=""]
  * [rmd_markets …]                      Same attributes; lists market dates only.
  * [rmd_events_calendar size="full|mini" style="default|tiles|plain" month="YYYY-MM" kind="" category="" tag="" location="" class=""]
  * [rmd_event id="123" title="yes|no" style="default|banner|plain" class=""]
@@ -147,6 +147,9 @@ final class Shortcodes {
 	 * @return array<string, mixed>
 	 */
 	public static function list_args( array $atts ): array {
+		// "yes" shows both links, "earlier" or "later" only that one.
+		$pagination = strtolower( trim( (string) ( $atts['pagination'] ?? '' ) ) );
+
 		return [
 			'scope'            => sanitize_key( $atts['scope'] ?? '' ),
 			'from'             => Dates::is_valid( (string) ( $atts['from'] ?? '' ) ) ? (string) $atts['from'] : '',
@@ -163,7 +166,9 @@ final class Shortcodes {
 			'group'            => sanitize_key( $atts['group'] ?? '' ),
 			'show'             => sanitize_text_field( (string) ( $atts['show'] ?? '' ) ),
 			'badge'            => self::to_bool( (string) ( $atts['badge'] ?? 'yes' ) ),
-			'pagination'       => self::to_bool( (string) ( $atts['pagination'] ?? '' ) ),
+			'pagination'       => in_array( $pagination, [ 'earlier', 'later' ], true ) || self::to_bool( $pagination ),
+			'pagination_prev'  => 'later' !== $pagination,
+			'pagination_next'  => 'earlier' !== $pagination,
 			'empty_text'       => sanitize_text_field( (string) ( $atts['empty'] ?? '' ) ),
 			'style'            => sanitize_key( $atts['style'] ?? '' ),
 			'class'            => self::css_class( (string) ( $atts['class'] ?? '' ) ),
