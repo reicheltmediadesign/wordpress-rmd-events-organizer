@@ -11,7 +11,9 @@
  * carries .rmd-eo--no-frame (no border and shadow around boxes),
  * .rmd-eo--no-surface (boxes without a background) and .rmd-eo--link (a link
  * colour is set). The box on the page of an event carries
- * .rmd-eo-event--page and, without calendar sheets, .rmd-eo-event--no-badge.
+ * .rmd-eo-event--page and, depending on its settings, .rmd-eo-event--no-badge
+ * (no calendar sheets) and .rmd-eo-event--icon-buttons (links at the dates
+ * as icons).
  *
  * "plain" is only the layout below without decoration, meant as the base of
  * a theme's own stylesheet. The other looks build on it.
@@ -427,6 +429,13 @@
 	white-space: nowrap;
 }
 
+/* Icon of a link at a date (setting "Icons only" for event pages). */
+.rmd-eo-event__icon {
+	width: 1.25em;
+	height: 1.25em;
+	vertical-align: -0.2em;
+}
+
 .rmd-eo-event__section p {
 	margin: 0 0 0.3em;
 }
@@ -538,10 +547,29 @@
 .rmd-eo-event--default .rmd-eo-event__date-text,
 .rmd-eo-event--banner .rmd-eo-event__date-text {
 	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	gap: 0.4em 1em;
+	align-items: center;
+	min-width: 0;
+}
+
+.rmd-eo-event--default .rmd-eo-event__date-main,
+.rmd-eo-event--banner .rmd-eo-event__date-main {
+	display: flex;
+	flex: 1 1 auto;
 	flex-direction: column;
 	gap: 0.15em;
 	align-items: flex-start;
 	min-width: 0;
+}
+
+/* The links stand beside the date and move below it when there is no room. */
+.rmd-eo-event--default .rmd-eo-event__actions,
+.rmd-eo-event--banner .rmd-eo-event__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4em;
 }
 
 .rmd-eo-event--default .rmd-eo-event__when,
@@ -554,13 +582,24 @@
 .rmd-eo-event--default .rmd-eo-event__contact,
 .rmd-eo-event--banner .rmd-eo-event__ics,
 .rmd-eo-event--banner .rmd-eo-event__contact {
-	margin: 0.25em 0 0;
+	margin: 0;
 	padding: 0.2em 0.85em;
 	border: 1px solid var(--rmd-eo-border);
 	border-radius: 99em;
 	color: inherit;
 	font-size: 0.8125em;
 	text-decoration: none;
+}
+
+.rmd-eo-event--default.rmd-eo-event--icon-buttons .rmd-eo-event__actions a,
+.rmd-eo-event--banner.rmd-eo-event--icon-buttons .rmd-eo-event__actions a {
+	display: inline-flex;
+	box-sizing: border-box;
+	align-items: center;
+	justify-content: center;
+	width: 2.6em;
+	height: 2.6em;
+	padding: 0;
 }
 
 .rmd-eo-event--default .rmd-eo-event__ics:hover,

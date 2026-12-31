@@ -194,6 +194,19 @@ final class SettingsPage {
 				'description' => __( 'For events with many dates: a heading for every month or year.', 'rmd-events-organizer' ),
 			]
 		);
+		self::field(
+			'single.buttons',
+			__( 'Links at the dates', 'rmd-events-organizer' ),
+			'single',
+			'select',
+			[
+				'options'     => [
+					'text' => __( 'Written out', 'rmd-events-organizer' ),
+					'icon' => __( 'Icons only', 'rmd-events-organizer' ),
+				],
+				'description' => __( '“Add to calendar” and “Enquire about this date” stand beside each date. As icons they take less room; the text appears when pointing at them.', 'rmd-events-organizer' ),
+			]
+		);
 		self::field( 'display.ics', __( 'Calendar file', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Offer “Add to calendar” (.ics) for upcoming dates', 'rmd-events-organizer' ) ] );
 		self::field( 'display.structured_data', __( 'Structured data', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Describe events for search engines (schema.org JSON-LD)', 'rmd-events-organizer' ) ] );
 		self::field( 'single.nav_prev', __( 'Link to the previous event', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Show the link to the previous event below an event', 'rmd-events-organizer' ) ] );

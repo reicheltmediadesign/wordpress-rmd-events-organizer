@@ -5,6 +5,16 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.3] – 2026-12-31
+
+### Added
+
+- Settings → Event page: the links at each date (“Add to calendar”, “Enquire about this date”) can be shown as icons instead of text. The text stays as tooltip and for screen readers.
+
+### Changed
+
+- In the looks Card and Banner the links at a date stand beside the date instead of below it; they move below it when there is no room. New wrappers `rmd-eo-event__date-main` and `rmd-eo-event__actions` in the markup of a date.
+
 ## [0.8.2] – 2026-12-31
 
 ### Added

@@ -48,7 +48,12 @@ final class EventRenderer {
 		$layers  = [];
 		$group   = '';
 		$limit   = self::MAX_DATES;
+		$icons   = false;
 		if ( ! empty( $args['page'] ) ) {
+			$icons = 'icon' === ( ( (array) Settings::get( 'single', [] ) )['buttons'] ?? '' );
+			if ( $icons ) {
+				$classes[] = 'rmd-eo-event--icon-buttons';
+			}
 			$limit     = max( 1, (int) ( ( (array) Settings::get( 'single', [] ) )['limit'] ?? self::MAX_DATES ) );
 			$badge     = ! empty( ( (array) Settings::get( 'single', [] ) )['badge'] );
 			$group     = (string) ( ( (array) Settings::get( 'single', [] ) )['group'] ?? '' );
@@ -71,7 +76,7 @@ final class EventRenderer {
 			$html .= '<p class="rmd-eo-event__status">' . esc_html__( 'We are not taking part in this market.', 'rmd-events-organizer' ) . '</p>';
 		}
 
-		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ), $badge, $group, $limit );
+		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ), $badge, $group, $limit, $icons );
 		$html .= self::location( EventRepository::location_id( $event_id ), Kinds::MARKET === $kind ? $details : [] );
 		$html .= self::facts( $details );
 
@@ -106,8 +111,9 @@ final class EventRenderer {
 	 * @param bool   $badge       Whether each date gets a calendar sheet.
 	 * @param string $group       Headings between the dates: 'month', 'year' or '' for none.
 	 * @param int    $limit       Number of upcoming dates to show.
+	 * @param bool   $icons       Whether the links at each date are icons instead of text.
 	 */
-	private static function dates( int $event_id, string $contact_url = '', string $title = '', bool $badge = true, string $group = '', int $limit = self::MAX_DATES ): string {
+	private static function dates( int $event_id, string $contact_url = '', string $title = '', bool $badge = true, string $group = '', int $limit = self::MAX_DATES, bool $icons = false ): string {
 		$upcoming = OccurrenceQuery::find(
 			[
 				'event_id' => $event_id,
@@ -152,7 +158,7 @@ final class EventRenderer {
 			if ( $badge ) {
 				$html .= '<span class="rmd-eo-event__badge rmd-eo-item__badge" aria-hidden="true">' . ListRenderer::badge( (string) $occurrence['start_date'] ) . '</span>';
 			}
-			$html .= '<span class="rmd-eo-event__date-text"><span class="rmd-eo-event__when">' . esc_html( Formatter::when( $occurrence ) ) . '</span>';
+			$html .= '<span class="rmd-eo-event__date-text"><span class="rmd-eo-event__date-main"><span class="rmd-eo-event__when">' . esc_html( Formatter::when( $occurrence ) ) . '</span>';
 			if ( $occurrence['cancelled'] ) {
 				$html .= ' <span class="rmd-eo-event__cancelled">' . esc_html__( 'Cancelled', 'rmd-events-organizer' ) . '</span>';
 			} elseif ( $occurrence['withdrawn'] ) {
@@ -161,20 +167,19 @@ final class EventRenderer {
 			if ( '' !== $occurrence['note'] ) {
 				$html .= ' <span class="rmd-eo-event__note">' . esc_html( (string) $occurrence['note'] ) . '</span>';
 			}
+			$html .= '</span>';
+
+			$actions = '';
 			if ( $with_ics && ! $occurrence['cancelled'] && ! $occurrence['withdrawn'] ) {
-				$html .= sprintf(
-					' <a class="rmd-eo-event__ics" rel="nofollow" href="%s">%s</a>',
-					esc_url( Ics::url( (int) $occurrence['id'] ) ),
-					esc_html__( 'Add to calendar', 'rmd-events-organizer' )
-				);
+				$actions .= self::action( 'ics', Ics::url( (int) $occurrence['id'] ), __( 'Add to calendar', 'rmd-events-organizer' ), $icons );
 			}
 			if ( '' !== $contact_url && ! $ended && ! $occurrence['cancelled'] && ! $occurrence['withdrawn'] ) {
-				$html .= sprintf(
-					' <a class="rmd-eo-event__contact" rel="nofollow" href="%s">%s</a>',
-					/* translators: 1: name of the event, 2: date and time */
-					esc_url( add_query_arg( $field, rawurlencode( sprintf( _x( '%1$s (%2$s)', 'event and date in the contact form', 'rmd-events-organizer' ), $title, Formatter::when( $occurrence ) ) ), $contact_url ) ),
-					esc_html__( 'Enquire about this date', 'rmd-events-organizer' )
-				);
+				/* translators: 1: name of the event, 2: date and time */
+				$subject  = sprintf( _x( '%1$s (%2$s)', 'event and date in the contact form', 'rmd-events-organizer' ), $title, Formatter::when( $occurrence ) );
+				$actions .= self::action( 'contact', add_query_arg( $field, rawurlencode( $subject ), $contact_url ), __( 'Enquire about this date', 'rmd-events-organizer' ), $icons );
+			}
+			if ( '' !== $actions ) {
+				$html .= ' <span class="rmd-eo-event__actions">' . $actions . '</span>';
 			}
 			$html .= '</span></li>';
 		}
@@ -193,6 +198,31 @@ final class EventRenderer {
 		}
 
 		return $html . '</div>';
+	}
+
+	/**
+	 * A link at one date ("Add to calendar", "Enquire about this date"), as
+	 * text or as an icon that carries the text as title and for screen readers.
+	 *
+	 * @param string $type  'ics' or 'contact'.
+	 * @param string $url   Target.
+	 * @param string $label Text of the link.
+	 * @param bool   $icon  Whether to show an icon instead of the text.
+	 */
+	private static function action( string $type, string $url, string $label, bool $icon ): string {
+		if ( ! $icon ) {
+			return sprintf( ' <a class="rmd-eo-event__%s" rel="nofollow" href="%s">%s</a>', esc_attr( $type ), esc_url( $url ), esc_html( $label ) );
+		}
+		$path = 'contact' === $type
+			? '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'
+			: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>';
+		return sprintf(
+			' <a class="rmd-eo-event__%1$s" rel="nofollow" href="%2$s" title="%3$s" aria-label="%3$s"><svg class="rmd-eo-event__icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">%4$s</svg></a>',
+			esc_attr( $type ),
+			esc_url( $url ),
+			esc_attr( $label ),
+			$path
+		);
 	}
 
 	/**

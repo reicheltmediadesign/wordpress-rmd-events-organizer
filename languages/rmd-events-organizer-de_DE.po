@@ -2149,3 +2149,15 @@ msgstr "Anzahl der Termine"
 
 msgid "How many upcoming dates of an event are listed. Further dates are counted below the list (“… and 5 more dates”)."
 msgstr "Wie viele kommende Termine einer Veranstaltung aufgelistet werden. Weitere Termine werden unter der Liste gezählt („… und 5 weitere Termine“)."
+
+msgid "Links at the dates"
+msgstr "Links an den Terminen"
+
+msgid "Written out"
+msgstr "Ausgeschrieben"
+
+msgid "Icons only"
+msgstr "Nur Symbole"
+
+msgid "“Add to calendar” and “Enquire about this date” stand beside each date. As icons they take less room; the text appears when pointing at them."
+msgstr "„Zum Kalender hinzufügen“ und „Anfrage zu diesem Termin“ stehen neben jedem Termin. Als Symbole brauchen sie weniger Platz; der Text erscheint, wenn man mit der Maus darauf zeigt."
