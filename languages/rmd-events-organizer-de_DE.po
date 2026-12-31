@@ -1819,8 +1819,8 @@ msgstr "Farbe der Kalenderblätter, markierten Tage und Schaltflächen. Ohne eig
 msgid "Use my own colour"
 msgstr "Eigene Farbe verwenden"
 
-msgid "Each block comes in several looks. Select the block and choose one under “Styles” in the sidebar. “Plain” leaves the look to the theme. The page of a single event is set up under “Settings → Event page”: look, calendar sheets, colours and frame."
-msgstr "Jeder Block hat mehrere Darstellungen. Wählen Sie den Block aus und entscheiden Sie sich unter „Stile“ in der Seitenleiste für eine. „Schlicht“ überlässt die Gestaltung dem Theme. Die Seite einer einzelnen Veranstaltung richten Sie unter „Einstellungen → Veranstaltungsseite“ ein: Darstellung, Kalenderblätter, Farben und Rahmen."
+msgid "Each block comes in several looks. Select the block and choose one under “Styles” in the sidebar. “Plain” leaves the look to the theme. The standard colours of all lists, calendars and event boxes are under “Settings → Display”; a block can differ with the colours under “Styles”. The page of a single event is set up under “Settings → Event page”: look, calendar sheets, colours and frame."
+msgstr "Jeder Block hat mehrere Darstellungen. Wählen Sie den Block aus und entscheiden Sie sich unter „Stile“ in der Seitenleiste für eine. „Schlicht“ überlässt die Gestaltung dem Theme. Die Standardfarben aller Listen, Kalender und Veranstaltungskästen stehen unter „Einstellungen → Darstellung“; ein Block kann mit den Farben unter „Stile“ davon abweichen. Die Seite einer einzelnen Veranstaltung richten Sie unter „Einstellungen → Veranstaltungsseite“ ein: Darstellung, Kalenderblätter, Farben und Rahmen."
 
 msgid "Look: default, cards or plain. The calendar knows default, tiles and plain, [rmd_event] default, banner and plain."
 msgstr "Darstellung: default, cards oder plain. Der Kalender kennt default, tiles und plain, [rmd_event] default, banner und plain."
@@ -2063,35 +2063,14 @@ msgstr "Hintergrund"
 msgid "“No background” lets the background of the page show through; the text then takes the colour of the page unless you choose one below."
 msgstr "„Kein Hintergrund“ lässt den Hintergrund der Seite durchscheinen; der Text übernimmt dann die Farbe der Seite, sofern Sie unten keine wählen."
 
-msgid "Without your own colour: black or white, whichever is easier to read on the background."
-msgstr "Ohne eigene Farbe: Schwarz oder Weiß, je nachdem, was auf dem Hintergrund besser lesbar ist."
-
-msgid "Calendar sheets, buttons and the banner. Without your own colour the accent colour under “Display” is used."
-msgstr "Kalenderblätter, Schaltflächen und das Banner. Ohne eigene Farbe gilt die Akzentfarbe unter „Darstellung“."
-
 msgid "Links"
 msgstr "Links"
-
-msgid "Without your own colour links take the text colour."
-msgstr "Ohne eigene Farbe übernehmen Links die Textfarbe."
 
 msgid "Frame"
 msgstr "Rahmen"
 
-msgid "Draw a border and a shadow around the box"
-msgstr "Rahmen und Schatten um den Kasten zeichnen"
-
 msgid "Each list and calendar has its own look under “Styles” in the block sidebar. The page of a single event has its own tab here."
 msgstr "Jede Liste und jeder Kalender hat eine eigene Darstellung unter „Stile“ in der Block-Seitenleiste. Die Seite einer einzelnen Veranstaltung hat hier einen eigenen Reiter."
-
-msgid "The box with dates, location and details on the page of an event. The block “Event Details” is set up in the editor instead: look under “Styles”, colours in the block sidebar."
-msgstr "Der Kasten mit Terminen, Ort und Details auf der Seite einer Veranstaltung. Den Block „Veranstaltungsdetails“ richten Sie stattdessen im Editor ein: Darstellung unter „Stile“, Farben in der Block-Seitenleiste."
-
-msgid "Fit the box to your theme. Every colour is optional. Background, text and frame apply to the looks “Card” and “Banner”."
-msgstr "Passen Sie den Kasten an Ihr Theme an. Jede Farbe ist optional. Hintergrund, Text und Rahmen gelten für die Darstellungen „Karte“ und „Banner“."
-
-msgid "As the look defines it (white)"
-msgstr "Wie die Darstellung vorgibt (weiß)"
 
 msgid "My own colour"
 msgstr "Eigene Farbe"
@@ -2101,3 +2080,60 @@ msgstr "Hintergrundfarbe"
 
 msgid "No background"
 msgstr "Kein Hintergrund"
+
+msgid "Standard colours"
+msgstr "Standardfarben"
+
+msgid "White"
+msgstr "Weiß"
+
+msgid "As the standard"
+msgstr "Wie der Standard"
+
+msgid "Background of cards, calendars, boxes and calendar sheets. “No background” lets the background of the page show through; the text then takes the colour of the page unless you choose one below."
+msgstr "Hintergrund von Karten, Kalendern, Kästen und Kalenderblättern. „Kein Hintergrund“ lässt den Hintergrund der Seite durchscheinen; der Text übernimmt dann die Farbe der Seite, sofern Sie unten keine wählen."
+
+msgid "Text on that background. Without your own colour: black or white, whichever is easier to read on the background."
+msgstr "Text auf diesem Hintergrund. Ohne eigene Farbe: Schwarz oder Weiß, je nachdem, was auf dem Hintergrund besser lesbar ist."
+
+msgid "Without your own colour links in boxes take the text colour, all others the link colour of the theme."
+msgstr "Ohne eigene Farbe übernehmen Links in Kästen die Textfarbe, alle anderen die Linkfarbe des Themes."
+
+msgid "Draw a border and a shadow around cards, calendars and boxes"
+msgstr "Rahmen und Schatten um Karten, Kalender und Kästen zeichnen"
+
+msgid "Link to the previous event"
+msgstr "Link zur vorherigen Veranstaltung"
+
+msgid "Show the link to the previous event below an event"
+msgstr "Unter einer Veranstaltung den Link zur vorherigen Veranstaltung zeigen"
+
+msgid "Link to the next event"
+msgstr "Link zur nächsten Veranstaltung"
+
+msgid "Show the link to the next event below an event"
+msgstr "Unter einer Veranstaltung den Link zur nächsten Veranstaltung zeigen"
+
+msgid "These two links come from the theme, which orders events by the day they were published, not by their dates. Not every theme shows them."
+msgstr "Diese beiden Links stammen vom Theme, das Veranstaltungen nach dem Tag der Veröffentlichung ordnet, nicht nach ihren Terminen. Nicht jedes Theme zeigt sie."
+
+msgid "Calendar sheets, buttons and the banner."
+msgstr "Kalenderblätter, Schaltflächen und das Banner."
+
+msgid "Border and shadow"
+msgstr "Rahmen und Schatten"
+
+msgid "No frame"
+msgstr "Kein Rahmen"
+
+msgid "Only where the box on event pages should differ from the standard colours under “Display”. What you leave open here follows the standard. Background, text and frame apply to the looks “Card” and “Banner”."
+msgstr "Nur dort, wo der Kasten auf Veranstaltungsseiten von den Standardfarben unter „Darstellung“ abweichen soll. Was Sie hier offen lassen, folgt dem Standard. Hintergrund, Text und Rahmen gelten für die Darstellungen „Karte“ und „Banner“."
+
+msgid "Fit lists, calendars and event boxes to your theme. Every colour is optional. The plain looks stay without colours. A single block can differ: its colours are in the block sidebar under “Styles”."
+msgstr "Passen Sie Listen, Kalender und Veranstaltungskästen an Ihr Theme an. Jede Farbe ist optional. Die schlichten Darstellungen bleiben ohne Farben. Ein einzelner Block kann abweichen: Seine Farben stehen in der Block-Seitenleiste unter „Stile“."
+
+msgid "The box with dates, location and details on the page of an event. The block “Event Details” is set up in the editor instead: look and colours under “Styles” in the block sidebar."
+msgstr "Der Kasten mit Terminen, Ort und Details auf der Seite einer Veranstaltung. Den Block „Veranstaltungsdetails“ richten Sie stattdessen im Editor ein: Darstellung und Farben unter „Stile“ in der Block-Seitenleiste."
+
+msgid "Calendar sheets, marked days, buttons"
+msgstr "Kalenderblätter, markierte Tage, Schaltflächen"

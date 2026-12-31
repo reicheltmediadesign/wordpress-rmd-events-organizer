@@ -108,7 +108,40 @@ final class SettingsPage {
 			]
 		);
 		self::field( 'display.show_end_time', __( 'End time', 'rmd-events-organizer' ), 'display', 'checkbox', [ 'checkbox_label' => __( 'Show the end time of events', 'rmd-events-organizer' ) ] );
-		self::field( 'display.accent', __( 'Accent colour', 'rmd-events-organizer' ), 'display', 'color', [ 'description' => __( 'Colour of calendar sheets, marked days and buttons. Without your own colour a dark grey is used. Events of a category with its own colour keep that one.', 'rmd-events-organizer' ) ] );
+
+		self::section( 'colors', __( 'Standard colours', 'rmd-events-organizer' ), [ self::class, 'colors_intro' ], 'display' );
+		self::field(
+			'colors.background',
+			__( 'Background', 'rmd-events-organizer' ),
+			'colors',
+			'background',
+			[
+				'default_label' => __( 'White', 'rmd-events-organizer' ),
+				'description'   => __( 'Background of cards, calendars, boxes and calendar sheets. “No background” lets the background of the page show through; the text then takes the colour of the page unless you choose one below.', 'rmd-events-organizer' ),
+			]
+		);
+		self::field(
+			'colors.text',
+			__( 'Text', 'rmd-events-organizer' ),
+			'colors',
+			'color',
+			[
+				'picker'      => '#1d2327',
+				'description' => __( 'Text on that background. Without your own colour: black or white, whichever is easier to read on the background.', 'rmd-events-organizer' ),
+			]
+		);
+		self::field( 'display.accent', __( 'Accent colour', 'rmd-events-organizer' ), 'colors', 'color', [ 'description' => __( 'Colour of calendar sheets, marked days and buttons. Without your own colour a dark grey is used. Events of a category with its own colour keep that one.', 'rmd-events-organizer' ) ] );
+		self::field(
+			'colors.link',
+			__( 'Links', 'rmd-events-organizer' ),
+			'colors',
+			'color',
+			[
+				'picker'      => '#2271b1',
+				'description' => __( 'Without your own colour links in boxes take the text colour, all others the link colour of the theme.', 'rmd-events-organizer' ),
+			]
+		);
+		self::field( 'colors.frame', __( 'Frame', 'rmd-events-organizer' ), 'colors', 'checkbox', [ 'checkbox_label' => __( 'Draw a border and a shadow around cards, calendars and boxes', 'rmd-events-organizer' ) ] );
 
 		self::section( 'single', __( 'Content', 'rmd-events-organizer' ), [ self::class, 'single_intro' ], 'event' );
 		self::field( 'display.single_details', __( 'Dates and details', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Show dates, location and details above the description automatically', 'rmd-events-organizer' ) ] );
@@ -138,31 +171,45 @@ final class SettingsPage {
 		);
 		self::field( 'display.ics', __( 'Calendar file', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Offer “Add to calendar” (.ics) for upcoming dates', 'rmd-events-organizer' ) ] );
 		self::field( 'display.structured_data', __( 'Structured data', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Describe events for search engines (schema.org JSON-LD)', 'rmd-events-organizer' ) ] );
+		self::field( 'single.nav_prev', __( 'Link to the previous event', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Show the link to the previous event below an event', 'rmd-events-organizer' ) ] );
+		self::field(
+			'single.nav_next',
+			__( 'Link to the next event', 'rmd-events-organizer' ),
+			'single',
+			'checkbox',
+			[
+				'checkbox_label' => __( 'Show the link to the next event below an event', 'rmd-events-organizer' ),
+				'description'    => __( 'These two links come from the theme, which orders events by the day they were published, not by their dates. Not every theme shows them.', 'rmd-events-organizer' ),
+			]
+		);
 
 		self::section( 'single_colors', __( 'Colours and frame', 'rmd-events-organizer' ), [ self::class, 'single_colors_intro' ], 'event' );
-		self::field( 'single.background', __( 'Background', 'rmd-events-organizer' ), 'single_colors', 'background', [ 'description' => __( '“No background” lets the background of the page show through; the text then takes the colour of the page unless you choose one below.', 'rmd-events-organizer' ) ] );
 		self::field(
-			'single.text',
-			__( 'Text', 'rmd-events-organizer' ),
+			'single.background',
+			__( 'Background', 'rmd-events-organizer' ),
 			'single_colors',
-			'color',
+			'background',
 			[
-				'picker'      => '#1d2327',
-				'description' => __( 'Without your own colour: black or white, whichever is easier to read on the background.', 'rmd-events-organizer' ),
+				'default_label' => __( 'As the standard', 'rmd-events-organizer' ),
+				'description'   => __( '“No background” lets the background of the page show through; the text then takes the colour of the page unless you choose one below.', 'rmd-events-organizer' ),
 			]
 		);
-		self::field( 'single.accent', __( 'Accent colour', 'rmd-events-organizer' ), 'single_colors', 'color', [ 'description' => __( 'Calendar sheets, buttons and the banner. Without your own colour the accent colour under “Display” is used.', 'rmd-events-organizer' ) ] );
+		self::field( 'single.text', __( 'Text', 'rmd-events-organizer' ), 'single_colors', 'color', [ 'picker' => '#1d2327' ] );
+		self::field( 'single.accent', __( 'Accent colour', 'rmd-events-organizer' ), 'single_colors', 'color', [ 'description' => __( 'Calendar sheets, buttons and the banner.', 'rmd-events-organizer' ) ] );
+		self::field( 'single.link', __( 'Links', 'rmd-events-organizer' ), 'single_colors', 'color', [ 'picker' => '#2271b1' ] );
 		self::field(
-			'single.link',
-			__( 'Links', 'rmd-events-organizer' ),
+			'single.frame',
+			__( 'Frame', 'rmd-events-organizer' ),
 			'single_colors',
-			'color',
+			'select',
 			[
-				'picker'      => '#2271b1',
-				'description' => __( 'Without your own colour links take the text colour.', 'rmd-events-organizer' ),
+				'options' => [
+					''    => __( 'As the standard', 'rmd-events-organizer' ),
+					'on'  => __( 'Border and shadow', 'rmd-events-organizer' ),
+					'off' => __( 'No frame', 'rmd-events-organizer' ),
+				],
 			]
 		);
-		self::field( 'single.frame', __( 'Frame', 'rmd-events-organizer' ), 'single_colors', 'checkbox', [ 'checkbox_label' => __( 'Draw a border and a shadow around the box', 'rmd-events-organizer' ) ] );
 
 		self::section( 'pages', __( 'Pages and addresses', 'rmd-events-organizer' ), [ self::class, 'pages_intro' ], 'pages' );
 		self::field( 'pages.events', __( 'Events page', 'rmd-events-organizer' ), 'pages', 'page', [ 'description' => __( 'The page that shows the events list. Days in the small calendar link to it.', 'rmd-events-organizer' ) ] );
@@ -189,11 +236,15 @@ final class SettingsPage {
 	}
 
 	public static function single_intro(): void {
-		echo '<p>' . esc_html__( 'The box with dates, location and details on the page of an event. The block “Event Details” is set up in the editor instead: look under “Styles”, colours in the block sidebar.', 'rmd-events-organizer' ) . '</p>';
+		echo '<p>' . esc_html__( 'The box with dates, location and details on the page of an event. The block “Event Details” is set up in the editor instead: look and colours under “Styles” in the block sidebar.', 'rmd-events-organizer' ) . '</p>';
 	}
 
 	public static function single_colors_intro(): void {
-		echo '<p>' . esc_html__( 'Fit the box to your theme. Every colour is optional. Background, text and frame apply to the looks “Card” and “Banner”.', 'rmd-events-organizer' ) . '</p>';
+		echo '<p>' . esc_html__( 'Only where the box on event pages should differ from the standard colours under “Display”. What you leave open here follows the standard. Background, text and frame apply to the looks “Card” and “Banner”.', 'rmd-events-organizer' ) . '</p>';
+	}
+
+	public static function colors_intro(): void {
+		echo '<p>' . esc_html__( 'Fit lists, calendars and event boxes to your theme. Every colour is optional. The plain looks stay without colours. A single block can differ: its colours are in the block sidebar under “Styles”.', 'rmd-events-organizer' ) . '</p>';
 	}
 
 	public static function modules_intro(): void {
@@ -332,7 +383,7 @@ final class SettingsPage {
 				printf( '<select id="%s" name="%s" onchange="this.nextElementSibling.disabled = \'custom\' !== this.value">', esc_attr( $id ), esc_attr( $name ) );
 				foreach (
 					[
-						''                        => __( 'As the look defines it (white)', 'rmd-events-organizer' ),
+						''                        => (string) ( $args['default_label'] ?? '' ),
 						SettingsData::TRANSPARENT => __( 'No background', 'rmd-events-organizer' ),
 						'custom'                  => __( 'My own colour', 'rmd-events-organizer' ),
 					] as $option => $label

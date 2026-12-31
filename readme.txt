@@ -4,7 +4,7 @@ Tags: events, calendar, market, recurring events, block
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.7.0
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,11 @@ Yes. Lists carry the end time of each date, and a small script hides dates that 
 Under Events → Settings → Components, or fixed in `wp-config.php`: `define( 'RMD_EO_MODULES', [ 'markets' => false, 'calendar' => true ] );`.
 
 == Changelog ==
+
+= 0.8.0 =
+* Standard colours for all lists, calendars and event boxes (Settings → Display): background, text, accent and link colour, border and shadow on or off.
+* Colours chosen for a block now fill its cards, calendar and boxes instead of the area around them; new accent colour per block.
+* Settings → Event page: its colours are exceptions to the standard colours; switches for the theme's links to the previous and next event.
 
 = 0.7.0 =
 * Settings for the event page: background of the box (white, none or your own colour), text, accent and link colour, border and shadow on or off, calendar sheets before the dates on or off.

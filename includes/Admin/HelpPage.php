@@ -74,7 +74,7 @@ final class HelpPage {
 		}
 		echo '<li><strong>' . esc_html__( 'Event Details', 'rmd-events-organizer' ) . '</strong> – ' . esc_html__( 'dates and location of one event.', 'rmd-events-organizer' ) . '</li>';
 		echo '</ul>';
-		echo '<p>' . esc_html__( 'Each block comes in several looks. Select the block and choose one under “Styles” in the sidebar. “Plain” leaves the look to the theme. The page of a single event is set up under “Settings → Event page”: look, calendar sheets, colours and frame.', 'rmd-events-organizer' ) . '</p>';
+		echo '<p>' . esc_html__( 'Each block comes in several looks. Select the block and choose one under “Styles” in the sidebar. “Plain” leaves the look to the theme. The standard colours of all lists, calendars and event boxes are under “Settings → Display”; a block can differ with the colours under “Styles”. The page of a single event is set up under “Settings → Event page”: look, calendar sheets, colours and frame.', 'rmd-events-organizer' ) . '</p>';
 
 		echo '<h2>' . esc_html__( 'Shortcodes', 'rmd-events-organizer' ) . '</h2>';
 		echo '<table class="widefat striped rmd-eo-help__table"><thead><tr><th>' . esc_html__( 'Shortcode', 'rmd-events-organizer' ) . '</th><th>' . esc_html__( 'Shows', 'rmd-events-organizer' ) . '</th></tr></thead><tbody>';

@@ -29,7 +29,8 @@ final class EventRenderer {
 	 * @param array $args class, title (bool): also print the event title as a link,
 	 *                    style (one of Domain\Settings::EVENT_STYLES; default: the setting for event pages),
 	 *                    page (bool): the box of the event page, which follows the settings
-	 *                    for it (calendar sheet, frame, colours).
+	 *                    for it (calendar sheet, frame, colours),
+	 *                    colors (a layer of Domain\Look on top of the standard colours).
 	 */
 	public static function render( int $event_id, array $args = [] ): string {
 		$post = get_post( $event_id );
@@ -43,19 +44,17 @@ final class EventRenderer {
 		$html    = '';
 		$classes = [];
 		$badge   = true;
+		$layers  = [];
 		if ( ! empty( $args['page'] ) ) {
-			$single    = (array) Settings::get( 'single', [] );
-			$badge     = ! empty( $single['badge'] );
+			$badge     = ! empty( ( (array) Settings::get( 'single', [] ) )['badge'] );
 			$classes[] = 'rmd-eo-event--page';
 			if ( ! $badge ) {
 				$classes[] = 'rmd-eo-event--no-badge';
 			}
-			if ( empty( $single['frame'] ) ) {
-				$classes[] = 'rmd-eo-event--no-frame';
-			}
-			if ( SettingsData::TRANSPARENT === ( $single['background'] ?? '' ) ) {
-				$classes[] = 'rmd-eo-event--no-surface';
-			}
+			$layers[] = SettingsData::event_page_look( (array) Settings::get() );
+		}
+		if ( ! empty( $args['colors'] ) ) {
+			$layers[] = (array) $args['colors'];
 		}
 
 		if ( ! empty( $args['title'] ) ) {
@@ -76,9 +75,11 @@ final class EventRenderer {
 		}
 		$style = (string) ( $args['style'] ?? '' );
 		$style = SettingsData::style( '' !== $style ? $style : (string) ( ( (array) Settings::get( 'display', [] ) )['single_style'] ?? '' ), SettingsData::EVENT_STYLES );
+		$look  = Appearance::root( ...$layers );
 		return sprintf(
-			'<div class="%s">%s</div>',
-			esc_attr( trim( 'rmd-eo rmd-eo-event rmd-eo-event--' . $kind . ' rmd-eo-event--' . $style . ' ' . implode( ' ', $classes ) . ' ' . ( $args['class'] ?? '' ) ) ),
+			'<div class="%s"%s>%s</div>',
+			esc_attr( trim( 'rmd-eo rmd-eo-event rmd-eo-event--' . $kind . ' rmd-eo-event--' . $style . ' ' . implode( ' ', $classes ) . ' ' . $look['classes'] . ' ' . ( $args['class'] ?? '' ) ) ),
+			$look['style'], // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in Appearance::root().
 			$html
 		);
 	}

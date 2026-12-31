@@ -7,9 +7,11 @@
  *   .rmd-eo-calendar--default | --tiles | --plain   Calendars (also --full | --mini).
  *   .rmd-eo-event--default | --banner | --plain     Dates and place of one event.
  *
- * The box on the page of an event also carries .rmd-eo-event--page and,
- * depending on the settings for that page, --no-badge (no calendar sheets),
- * --no-frame (no border and shadow) and --no-surface (no background).
+ * Depending on the colours in the settings and in the block, the root also
+ * carries .rmd-eo--no-frame (no border and shadow around boxes),
+ * .rmd-eo--no-surface (boxes without a background) and .rmd-eo--link (a link
+ * colour is set). The box on the page of an event carries
+ * .rmd-eo-event--page and, without calendar sheets, .rmd-eo-event--no-badge.
  *
  * "plain" is only the layout below without decoration, meant as the base of
  * a theme's own stylesheet. The other looks build on it.
@@ -597,23 +599,6 @@
 	color: var(--rmd-eo-link, inherit);
 }
 
-/* Event page without frame or background (settings). */
-
-.rmd-eo-event--no-frame {
-	border: 0;
-	box-shadow: none;
-}
-
-.rmd-eo-event--default.rmd-eo-event--no-frame.rmd-eo-event--no-surface {
-	padding: 0;
-}
-
-/* Without a background the whole calendar sheet is in the accent colour. */
-.rmd-eo-event--default.rmd-eo-event--no-surface .rmd-eo-item__badge-day {
-	background: transparent;
-	color: var(--rmd-eo-on-accent);
-}
-
 /* Banner: the dates on the accent colour, the rest below. */
 
 .rmd-eo-event--banner > * {
@@ -845,6 +830,8 @@
 	padding: 0.6em 0.8em;
 	border: 1px solid var(--rmd-eo-border);
 	border-radius: var(--rmd-eo-radius);
+	--rmd-eo-link: #1e1e1e; /* The popover is always light, whatever the colours around it. */
+
 	background: #fff;
 	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 	color: #1e1e1e;
@@ -1199,4 +1186,44 @@
 	.rmd-eo-calendar__next {
 		transition: none;
 	}
+}
+
+/* Colours from the settings or the block ---------------------------------- */
+
+/* A chosen link colour also reaches links outside of boxes; links with a
+   look of their own (titles, buttons) keep it. */
+.rmd-eo--link a {
+	color: var(--rmd-eo-link);
+}
+
+/* No frame: boxes lose border and shadow, lines between items stay. */
+.rmd-eo--no-frame {
+	--rmd-eo-shadow: none;
+}
+
+.rmd-eo--no-frame.rmd-eo-event,
+.rmd-eo--no-frame.rmd-eo-calendar--mini,
+.rmd-eo--no-frame.rmd-eo-calendar--full.rmd-eo-calendar--default .rmd-eo-calendar__grid {
+	border: 0;
+}
+
+.rmd-eo--no-frame.rmd-eo-list--cards .rmd-eo-item,
+.rmd-eo--no-frame.rmd-eo-list--cards .rmd-eo-item:last-child {
+	border-top: 0;
+	border-right: 0;
+	border-bottom: 0;
+}
+
+/* Neither frame nor background: nothing left to keep a distance from. */
+.rmd-eo--no-frame.rmd-eo--no-surface.rmd-eo-event--default,
+.rmd-eo--no-frame.rmd-eo--no-surface.rmd-eo-calendar--mini {
+	padding: 0;
+}
+
+/* Without a background the whole calendar sheet is in the accent colour. */
+.rmd-eo--no-surface.rmd-eo-list--default .rmd-eo-item__badge-day,
+.rmd-eo--no-surface.rmd-eo-list--cards .rmd-eo-item__badge-day,
+.rmd-eo--no-surface.rmd-eo-event--default .rmd-eo-item__badge-day {
+	background: transparent;
+	color: var(--rmd-eo-on-accent);
 }

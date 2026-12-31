@@ -51,52 +51,68 @@ final class SettingsTest extends TestCase {
 	public function test_event_page_settings_are_parsed(): void {
 		$defaults = Settings::parse( [] )['single'];
 		self::assertTrue( $defaults['badge'] );
-		self::assertTrue( $defaults['frame'] );
+		self::assertSame( '', $defaults['frame'] );
 		self::assertSame( '', $defaults['background'] );
+		self::assertTrue( $defaults['nav_prev'] );
+		self::assertTrue( $defaults['nav_next'] );
 
 		$parsed = Settings::parse(
 			[
 				'single' => [
 					'badge'      => '0',
-					'frame'      => '0',
+					'frame'      => 'off',
 					'background' => 'transparent',
 					'text'       => '#FFF',
 					'accent'     => 'red',
 					'link'       => '#FCE5A8',
+					'nav_next'   => '0',
 				],
 			]
 		)['single'];
 		self::assertFalse( $parsed['badge'] );
-		self::assertFalse( $parsed['frame'] );
+		self::assertSame( 'off', $parsed['frame'] );
 		self::assertSame( Settings::TRANSPARENT, $parsed['background'] );
 		self::assertSame( '#ffffff', $parsed['text'] );
 		self::assertSame( '', $parsed['accent'] );
 		self::assertSame( '#fce5a8', $parsed['link'] );
+		self::assertTrue( $parsed['nav_prev'] );
+		self::assertFalse( $parsed['nav_next'] );
 
 		self::assertSame( '', Settings::parse( [ 'single' => [ 'background' => 'custom' ] ] )['single']['background'] );
 		self::assertSame( '#412e1b', Settings::parse( [ 'single' => [ 'background' => '#412E1B' ] ] )['single']['background'] );
+		self::assertSame( '', Settings::parse( [ 'single' => [ 'frame' => 'sometimes' ] ] )['single']['frame'] );
 	}
 
-	public function test_event_page_css_is_empty_without_colours(): void {
-		self::assertSame( '', Settings::event_page_css( Settings::defaults()['single'] ) );
+	public function test_frame_switch_of_0_7_0_is_carried_over(): void {
+		self::assertSame( 'off', Settings::parse( [ 'single' => [ 'frame' => false ] ] )['single']['frame'] );
+		self::assertSame( '', Settings::parse( [ 'single' => [ 'frame' => true ] ] )['single']['frame'], 'A frame that was on follows the standard, which is on by default.' );
 	}
 
-	public function test_event_page_css_picks_readable_text_for_a_background(): void {
-		self::assertSame( '--rmd-eo-surface:#412e1b;--rmd-eo-on-surface:#ffffff;', Settings::event_page_css( [ 'background' => '#412e1b' ] ) );
-		self::assertSame( '--rmd-eo-surface:#fce5a8;--rmd-eo-on-surface:#000000;', Settings::event_page_css( [ 'background' => '#fce5a8' ] ) );
-		self::assertSame( '--rmd-eo-surface:#412e1b;--rmd-eo-on-surface:#fce5a8;', Settings::event_page_css( [ 'background' => '#412e1b', 'text' => '#fce5a8' ] ) );
+	public function test_standard_colours_are_parsed(): void {
+		$defaults = Settings::parse( [] )['colors'];
+		self::assertSame( [ 'background' => '', 'text' => '', 'link' => '', 'frame' => true ], $defaults );
+
+		$parsed = Settings::parse( [ 'colors' => [ 'background' => 'transparent', 'text' => 'white', 'link' => '#ABC', 'frame' => '0' ] ] )['colors'];
+		self::assertSame( [ 'background' => 'transparent', 'text' => '', 'link' => '#aabbcc', 'frame' => false ], $parsed );
 	}
 
-	public function test_event_page_css_without_background_follows_the_page(): void {
-		self::assertSame( '--rmd-eo-surface:transparent;--rmd-eo-on-surface:inherit;', Settings::event_page_css( [ 'background' => 'transparent' ] ) );
-		self::assertSame( '--rmd-eo-surface:transparent;--rmd-eo-on-surface:#ffffff;', Settings::event_page_css( [ 'background' => 'transparent', 'text' => '#ffffff' ] ) );
-	}
-
-	public function test_event_page_css_sets_accent_and_links(): void {
-		self::assertSame(
-			'--rmd-eo-on-surface:#222222;--rmd-eo-accent:#fce5a8;--rmd-eo-on-accent:#000000;--rmd-eo-link:#aa0000;',
-			Settings::event_page_css( [ 'text' => '#222222', 'accent' => '#fce5a8', 'link' => '#aa0000' ] )
+	public function test_looks_are_built_from_the_settings(): void {
+		$settings = Settings::parse(
+			[
+				'display' => [ 'accent' => '#fce5a8' ],
+				'colors'  => [ 'background' => '#412e1b', 'frame' => '0' ],
+				'single'  => [ 'background' => 'transparent', 'frame' => 'on' ],
+			]
 		);
-		self::assertSame( '', Settings::event_page_css( [ 'background' => 'url(x)', 'link' => 'javascript:1' ] ), 'Only colours reach the stylesheet.' );
+		$standard = Settings::look( $settings );
+		self::assertSame( '#412e1b', $standard['background'] );
+		self::assertSame( '#fce5a8', $standard['accent'] );
+		self::assertFalse( $standard['frame'] );
+
+		$page = Settings::event_page_look( $settings );
+		self::assertSame( 'transparent', $page['background'] );
+		self::assertSame( '', $page['accent'], 'Left open: the standard applies.' );
+		self::assertTrue( $page['frame'] );
+		self::assertNull( Settings::event_page_look( Settings::parse( [] ) )['frame'] );
 	}
 }

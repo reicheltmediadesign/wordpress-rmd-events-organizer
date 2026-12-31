@@ -37,7 +37,8 @@ final class ListRenderer {
 	 *                    pagination_prev / pagination_next (bool, default
 	 *                    true: which of the two links paging shows),
 	 *                    empty_text, class, heading_level (2-6), style (one of
-	 *                    Domain\Settings::LIST_STYLES).
+	 *                    Domain\Settings::LIST_STYLES), colors (a layer of
+	 *                    Domain\Look on top of the standard colours).
 	 */
 	public static function render( array $args ): string {
 		Assets::enqueue_front();
@@ -75,11 +76,12 @@ final class ListRenderer {
 
 		$result = OccurrenceQuery::find( $query );
 		$style  = SettingsData::style( (string) ( $args['style'] ?? '' ), SettingsData::LIST_STYLES );
-		$class  = trim( 'rmd-eo rmd-eo-list rmd-eo-list--' . $style . ( $badge ? '' : ' rmd-eo-list--no-badge' ) . ' ' . ( $args['class'] ?? '' ) );
+		$look   = Appearance::root( (array) ( $args['colors'] ?? [] ) );
+		$class  = trim( 'rmd-eo rmd-eo-list rmd-eo-list--' . $style . ( $badge ? '' : ' rmd-eo-list--no-badge' ) . ' ' . $look['classes'] . ' ' . ( $args['class'] ?? '' ) );
 
 		if ( [] === $result['items'] ) {
 			$text = '' !== (string) ( $args['empty_text'] ?? '' ) ? (string) $args['empty_text'] : __( 'There are no dates at the moment.', 'rmd-events-organizer' );
-			return sprintf( '<div class="%s">%s<p class="rmd-eo-list__empty">%s</p></div>', esc_attr( $class ), $heading, esc_html( $text ) );
+			return sprintf( '<div class="%s"%s>%s<p class="rmd-eo-list__empty">%s</p></div>', esc_attr( $class ), $look['style'], $heading, esc_html( $text ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in Appearance::root().
 		}
 
 		$html    = '';
@@ -115,7 +117,7 @@ final class ListRenderer {
 		// Cached pages keep showing dates that are over; the script hides them.
 		$upcoming = '' === $day && empty( $args['from'] ) && empty( $args['to'] ) && in_array( $args['scope'] ?? 'upcoming', [ '', 'upcoming' ], true );
 
-		return sprintf( '<div class="%s"%s>%s%s</div>', esc_attr( $class ), $upcoming ? ' data-rmd-eo-upcoming' : '', $heading, $html );
+		return sprintf( '<div class="%s"%s%s>%s%s</div>', esc_attr( $class ), $look['style'], $upcoming ? ' data-rmd-eo-upcoming' : '', $heading, $html );
 	}
 
 	/**

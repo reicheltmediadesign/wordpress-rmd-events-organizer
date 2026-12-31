@@ -4,6 +4,7 @@ import { PanelBody, ToggleControl } from '@wordpress/components';
 import ServerSideRender from '@wordpress/server-side-render';
 
 import {
+	AccentColor,
 	Loading,
 	PostSelect,
 	previewAttributes,
@@ -47,6 +48,10 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 			</InspectorControls>
+			<AccentColor
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 			<div { ...blockProps }>
 				<ServerSideRender
 					block="rmd/event-details"
