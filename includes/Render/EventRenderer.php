@@ -45,8 +45,10 @@ final class EventRenderer {
 		$classes = [];
 		$badge   = true;
 		$layers  = [];
+		$group   = '';
 		if ( ! empty( $args['page'] ) ) {
 			$badge     = ! empty( ( (array) Settings::get( 'single', [] ) )['badge'] );
+			$group     = (string) ( ( (array) Settings::get( 'single', [] ) )['group'] ?? '' );
 			$classes[] = 'rmd-eo-event--page';
 			if ( ! $badge ) {
 				$classes[] = 'rmd-eo-event--no-badge';
@@ -66,7 +68,7 @@ final class EventRenderer {
 			$html .= '<p class="rmd-eo-event__status">' . esc_html__( 'We are not taking part in this market.', 'rmd-events-organizer' ) . '</p>';
 		}
 
-		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ), $badge );
+		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ), $badge, $group );
 		$html .= self::location( EventRepository::location_id( $event_id ), Kinds::MARKET === $kind ? $details : [] );
 		$html .= self::facts( $details );
 
@@ -99,8 +101,9 @@ final class EventRenderer {
 	 * @param string $contact_url Address of the contact page, '' for no contact links.
 	 * @param string $title       Plain title of the event, for the contact links.
 	 * @param bool   $badge       Whether each date gets a calendar sheet.
+	 * @param string $group       Headings between the dates: 'month', 'year' or '' for none.
 	 */
-	private static function dates( int $event_id, string $contact_url = '', string $title = '', bool $badge = true ): string {
+	private static function dates( int $event_id, string $contact_url = '', string $title = '', bool $badge = true, string $group = '' ): string {
 		$upcoming = OccurrenceQuery::find(
 			[
 				'event_id' => $event_id,
@@ -129,8 +132,18 @@ final class EventRenderer {
 		$field    = SettingsData::field_name( (string) ( ( (array) Settings::get( 'contact', [] ) )['field'] ?? '' ) );
 		$html     = '<div class="rmd-eo-event__section rmd-eo-event__dates">';
 		$html    .= '<h2 class="rmd-eo-event__heading">' . esc_html__( 'Dates', 'rmd-events-organizer' ) . '</h2>';
-		$html    .= '<ul class="rmd-eo-event__date-list"' . ( $ended ? '' : ' data-rmd-eo-upcoming' ) . '>';
+		// With headings every month or year is a list of its own; front.js hides a heading together with its list.
+		$grouped = '' !== $group && ! $ended;
+		$current = null;
+		$html   .= $grouped ? '<div class="rmd-eo-event__date-groups" data-rmd-eo-upcoming>' : '<ul class="rmd-eo-event__date-list"' . ( $ended ? '' : ' data-rmd-eo-upcoming' ) . '>';
 		foreach ( $items as $occurrence ) {
+			if ( $grouped ) {
+				$label = ListRenderer::group_label( $occurrence, $group );
+				if ( $label !== $current ) {
+					$html   .= ( null !== $current ? '</ul>' : '' ) . '<h3 class="rmd-eo-event__group">' . esc_html( $label ) . '</h3><ul class="rmd-eo-event__date-list">';
+					$current = $label;
+				}
+			}
 			$html .= sprintf( '<li class="rmd-eo-event__date%s" data-end="%d">', $occurrence['cancelled'] ? ' is-cancelled' : ( $occurrence['withdrawn'] ? ' is-withdrawn' : '' ), (int) $occurrence['end_ts'] );
 			if ( $badge ) {
 				$html .= '<span class="rmd-eo-event__badge rmd-eo-item__badge" aria-hidden="true">' . ListRenderer::badge( (string) $occurrence['start_date'] ) . '</span>';
@@ -161,7 +174,7 @@ final class EventRenderer {
 			}
 			$html .= '</span></li>';
 		}
-		$html .= '</ul>';
+		$html .= $grouped ? '</ul></div>' : '</ul>';
 
 		if ( $ended ) {
 			$html .= '<p class="rmd-eo-event__ended">' . esc_html__( 'This date is in the past.', 'rmd-events-organizer' ) . '</p>';

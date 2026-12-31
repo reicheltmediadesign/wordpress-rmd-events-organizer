@@ -255,7 +255,7 @@ final class ListRenderer {
 	/**
 	 * @param array<string, mixed> $occurrence
 	 */
-	private static function group_label( array $occurrence, string $group ): string {
+	public static function group_label( array $occurrence, string $group ): string {
 		if ( 'month' === $group ) {
 			return Formatter::date( (string) $occurrence['start_date'], 'F Y' );
 		}

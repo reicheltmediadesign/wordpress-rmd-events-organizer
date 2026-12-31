@@ -393,6 +393,21 @@
 	padding: 0.15em 0;
 }
 
+/* Headings per month or year between the dates (setting for event pages). */
+.rmd-eo .rmd-eo-event__group {
+	margin: 1.1em 0 0.5em;
+	padding: 0;
+	border: 0;
+	font-family: inherit;
+	font-size: 1em;
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+.rmd-eo .rmd-eo-event__group:first-child {
+	margin-top: 0;
+}
+
 .rmd-eo-event__badge {
 	display: none;
 }

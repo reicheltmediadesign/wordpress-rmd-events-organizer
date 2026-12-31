@@ -5,6 +5,12 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] – 2026-12-31
+
+### Added
+
+- Settings → Event page: headings per month or per year between the dates of an event, as in the block “Events”.
+
 ## [0.8.0] – 2026-12-31
 
 ### Added

@@ -2137,3 +2137,9 @@ msgstr "Der Kasten mit Terminen, Ort und Details auf der Seite einer Veranstaltu
 
 msgid "Calendar sheets, marked days, buttons"
 msgstr "Kalenderblätter, markierte Tage, Schaltflächen"
+
+msgid "Headings between the dates"
+msgstr "Zwischenüberschriften der Termine"
+
+msgid "For events with many dates: a heading for every month or year."
+msgstr "Für Veranstaltungen mit vielen Terminen: eine Überschrift je Monat oder Jahr."

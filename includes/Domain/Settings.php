@@ -30,6 +30,9 @@ final class Settings {
 	/** Background that lets the page show through. */
 	public const TRANSPARENT = Look::TRANSPARENT;
 
+	/** Headings between the dates on event pages: none, per month or per year. */
+	public const DATE_GROUPS = [ '', 'month', 'year' ];
+
 	/** Frame of the box on event pages: as the standard says, always or never. */
 	public const FRAMES = [ '', 'on', 'off' ];
 
@@ -72,6 +75,7 @@ final class Settings {
 			],
 			'single'              => [
 				'badge'      => true,
+				'group'      => '',
 				'frame'      => '',
 				'background' => '',
 				'text'       => '',
@@ -133,6 +137,9 @@ final class Settings {
 		$result['single']['accent'] = self::hex_color( $result['single']['accent'] );
 		if ( ! in_array( $result['single']['frame'], self::FRAMES, true ) ) {
 			$result['single']['frame'] = '';
+		}
+		if ( ! in_array( $result['single']['group'], self::DATE_GROUPS, true ) ) {
+			$result['single']['group'] = '';
 		}
 		$result['calendar']['horizon_months'] = max( self::MIN_HORIZON, min( self::MAX_HORIZON, $result['calendar']['horizon_months'] ) );
 		foreach ( [ 'event_slug', 'location_slug' ] as $slug_key ) {
