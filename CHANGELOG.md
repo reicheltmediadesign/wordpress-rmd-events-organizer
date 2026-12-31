@@ -5,6 +5,18 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] – 2026-12-31
+
+### Added
+
+- **Settings for the event page** (Settings → Event page): background of the box (white, none or a colour of your own), text colour, accent colour, link colour, border and shadow on or off, and calendar sheets before the dates on or off. Made for themes on which the white box did not fit, such as dark ones.
+- Classes `rmd-eo-event--page`, `--no-badge`, `--no-frame` and `--no-surface` on the box of the event page.
+
+### Changed
+
+- The settings page has the tabs **General**, **Display**, **Event page** and **Pages and links**. No setting was removed; “Calendar file” and “Structured data” moved to “Event page”, “Repeat ahead” to “General”.
+- Links in the banner of an event take the text colour of the banner, also when a link colour is set.
+
 ## [0.6.0] – 2026-12-30
 
 ### Added

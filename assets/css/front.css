@@ -7,6 +7,10 @@
  *   .rmd-eo-calendar--default | --tiles | --plain   Calendars (also --full | --mini).
  *   .rmd-eo-event--default | --banner | --plain     Dates and place of one event.
  *
+ * The box on the page of an event also carries .rmd-eo-event--page and,
+ * depending on the settings for that page, --no-badge (no calendar sheets),
+ * --no-frame (no border and shadow) and --no-surface (no background).
+ *
  * "plain" is only the layout below without decoration, meant as the base of
  * a theme's own stylesheet. The other looks build on it.
  *
@@ -593,6 +597,23 @@
 	color: var(--rmd-eo-link, inherit);
 }
 
+/* Event page without frame or background (settings). */
+
+.rmd-eo-event--no-frame {
+	border: 0;
+	box-shadow: none;
+}
+
+.rmd-eo-event--default.rmd-eo-event--no-frame.rmd-eo-event--no-surface {
+	padding: 0;
+}
+
+/* Without a background the whole calendar sheet is in the accent colour. */
+.rmd-eo-event--default.rmd-eo-event--no-surface .rmd-eo-item__badge-day {
+	background: transparent;
+	color: var(--rmd-eo-on-accent);
+}
+
 /* Banner: the dates on the accent colour, the rest below. */
 
 .rmd-eo-event--banner > * {
@@ -612,6 +633,7 @@
 	--rmd-eo-muted: var(--rmd-eo-on-accent);
 	--rmd-eo-cancelled: var(--rmd-eo-on-accent);
 	--rmd-eo-border: rgba(255, 255, 255, 0.45);
+	--rmd-eo-link: var(--rmd-eo-on-accent);
 
 	background: var(--rmd-eo-accent);
 	color: var(--rmd-eo-on-accent);

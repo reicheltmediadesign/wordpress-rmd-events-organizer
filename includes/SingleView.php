@@ -34,6 +34,6 @@ final class SingleView {
 			return $content;
 		}
 
-		return EventRenderer::render( $post_id ) . $content;
+		return EventRenderer::render( $post_id, [ 'page' => true ] ) . $content;
 	}
 }
