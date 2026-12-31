@@ -170,6 +170,17 @@ final class SettingsPage {
 			]
 		);
 		self::field(
+			'single.limit',
+			__( 'Number of dates', 'rmd-events-organizer' ),
+			'single',
+			'number',
+			[
+				'min'         => 1,
+				'max'         => SettingsData::MAX_LIMIT,
+				'description' => __( 'How many upcoming dates of an event are listed. Further dates are counted below the list (“… and 5 more dates”).', 'rmd-events-organizer' ),
+			]
+		);
+		self::field(
 			'single.group',
 			__( 'Headings between the dates', 'rmd-events-organizer' ),
 			'single',

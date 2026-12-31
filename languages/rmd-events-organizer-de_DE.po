@@ -2143,3 +2143,9 @@ msgstr "Zwischenüberschriften der Termine"
 
 msgid "For events with many dates: a heading for every month or year."
 msgstr "Für Veranstaltungen mit vielen Terminen: eine Überschrift je Monat oder Jahr."
+
+msgid "Number of dates"
+msgstr "Anzahl der Termine"
+
+msgid "How many upcoming dates of an event are listed. Further dates are counted below the list (“… and 5 more dates”)."
+msgstr "Wie viele kommende Termine einer Veranstaltung aufgelistet werden. Weitere Termine werden unter der Liste gezählt („… und 5 weitere Termine“)."

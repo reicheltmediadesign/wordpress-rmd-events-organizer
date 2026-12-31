@@ -75,6 +75,7 @@ final class Settings {
 			],
 			'single'              => [
 				'badge'      => true,
+				'limit'      => 10,
 				'group'      => '',
 				'frame'      => '',
 				'background' => '',
@@ -138,6 +139,7 @@ final class Settings {
 		if ( ! in_array( $result['single']['frame'], self::FRAMES, true ) ) {
 			$result['single']['frame'] = '';
 		}
+		$result['single']['limit'] = max( 1, min( self::MAX_LIMIT, $result['single']['limit'] ) );
 		if ( ! in_array( $result['single']['group'], self::DATE_GROUPS, true ) ) {
 			$result['single']['group'] = '';
 		}

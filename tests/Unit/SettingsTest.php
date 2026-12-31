@@ -82,6 +82,10 @@ final class SettingsTest extends TestCase {
 		self::assertSame( '#412e1b', Settings::parse( [ 'single' => [ 'background' => '#412E1B' ] ] )['single']['background'] );
 		self::assertSame( '', Settings::parse( [ 'single' => [ 'frame' => 'sometimes' ] ] )['single']['frame'] );
 		self::assertSame( '', $defaults['group'] );
+		self::assertSame( 10, $defaults['limit'] );
+		self::assertSame( 40, Settings::parse( [ 'single' => [ 'limit' => '40' ] ] )['single']['limit'] );
+		self::assertSame( Settings::MAX_LIMIT, Settings::parse( [ 'single' => [ 'limit' => 5000 ] ] )['single']['limit'] );
+		self::assertSame( 1, Settings::parse( [ 'single' => [ 'limit' => 0 ] ] )['single']['limit'] );
 		self::assertSame( 'month', Settings::parse( [ 'single' => [ 'group' => 'month' ] ] )['single']['group'] );
 		self::assertSame( '', Settings::parse( [ 'single' => [ 'group' => 'week' ] ] )['single']['group'] );
 	}
