@@ -4,7 +4,7 @@ Tags: events, calendar, market, recurring events, block
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.8.1
+Stable tag: 0.8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,9 @@ Yes. Lists carry the end time of each date, and a small script hides dates that 
 Under Events → Settings → Components, or fixed in `wp-config.php`: `define( 'RMD_EO_MODULES', [ 'markets' => false, 'calendar' => true ] );`.
 
 == Changelog ==
+
+= 0.8.2 =
+* Settings → Event page: number of upcoming dates listed on the page of an event (default 10, at most 100).
 
 = 0.8.1 =
 * Settings → Event page: headings per month or per year between the dates of an event.

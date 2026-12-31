@@ -5,6 +5,12 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.2] – 2026-12-31
+
+### Added
+
+- Settings → Event page: number of upcoming dates listed on the page of an event (default 10 as before, at most 100).
+
 ## [0.8.1] – 2026-12-31
 
 ### Added

@@ -23,6 +23,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class EventRenderer {
 
+	/** Upcoming dates shown unless the settings for event pages say otherwise. */
 	public const MAX_DATES = 10;
 
 	/**
@@ -46,7 +47,9 @@ final class EventRenderer {
 		$badge   = true;
 		$layers  = [];
 		$group   = '';
+		$limit   = self::MAX_DATES;
 		if ( ! empty( $args['page'] ) ) {
+			$limit     = max( 1, (int) ( ( (array) Settings::get( 'single', [] ) )['limit'] ?? self::MAX_DATES ) );
 			$badge     = ! empty( ( (array) Settings::get( 'single', [] ) )['badge'] );
 			$group     = (string) ( ( (array) Settings::get( 'single', [] ) )['group'] ?? '' );
 			$classes[] = 'rmd-eo-event--page';
@@ -68,7 +71,7 @@ final class EventRenderer {
 			$html .= '<p class="rmd-eo-event__status">' . esc_html__( 'We are not taking part in this market.', 'rmd-events-organizer' ) . '</p>';
 		}
 
-		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ), $badge, $group );
+		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ), $badge, $group, $limit );
 		$html .= self::location( EventRepository::location_id( $event_id ), Kinds::MARKET === $kind ? $details : [] );
 		$html .= self::facts( $details );
 
@@ -102,13 +105,14 @@ final class EventRenderer {
 	 * @param string $title       Plain title of the event, for the contact links.
 	 * @param bool   $badge       Whether each date gets a calendar sheet.
 	 * @param string $group       Headings between the dates: 'month', 'year' or '' for none.
+	 * @param int    $limit       Number of upcoming dates to show.
 	 */
-	private static function dates( int $event_id, string $contact_url = '', string $title = '', bool $badge = true, string $group = '' ): string {
+	private static function dates( int $event_id, string $contact_url = '', string $title = '', bool $badge = true, string $group = '', int $limit = self::MAX_DATES ): string {
 		$upcoming = OccurrenceQuery::find(
 			[
 				'event_id' => $event_id,
 				'scope'    => 'upcoming',
-				'limit'    => self::MAX_DATES,
+				'limit'    => $limit,
 			]
 		);
 		$items    = $upcoming['items'];

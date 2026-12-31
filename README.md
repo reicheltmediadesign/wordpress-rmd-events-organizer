@@ -206,6 +206,7 @@ These standard colours apply to all lists, calendars and event boxes. The plain 
 | Dates and details | Add dates, location and details to the page of an event automatically |
 | Look | Card, Banner or Plain |
 | Calendar sheet | Show a calendar sheet before each date (never in the plain look) |
+| Number of dates | How many upcoming dates of an event are listed (default 10, at most 100); further dates are counted below the list |
 | Headings between the dates | A heading for every month or year, for events with many dates |
 | Calendar file | Offer "Add to calendar" (.ics) |
 | Structured data | Output schema.org JSON-LD on event pages |
