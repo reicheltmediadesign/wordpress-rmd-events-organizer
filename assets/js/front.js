@@ -24,21 +24,24 @@
 					}
 				} );
 				// Headings and lists whose dates are all over go as well.
-				list.querySelectorAll( '.rmd-eo-list__items' ).forEach(
-					function ( group ) {
-						const empty = ! group.querySelector(
-							'[data-end]:not([hidden])'
-						);
-						group.hidden = empty;
-						const heading = group.previousElementSibling;
-						if (
-							heading &&
-							heading.classList.contains( 'rmd-eo-list__group' )
-						) {
-							heading.hidden = empty;
-						}
+				list.querySelectorAll(
+					'.rmd-eo-list__items, .rmd-eo-event__date-list'
+				).forEach( function ( group ) {
+					const empty = ! group.querySelector(
+						'[data-end]:not([hidden])'
+					);
+					group.hidden = empty;
+					const heading = group.previousElementSibling;
+					if (
+						heading &&
+						( heading.classList.contains( 'rmd-eo-list__group' ) ||
+							heading.classList.contains(
+								'rmd-eo-event__group'
+							) )
+					) {
+						heading.hidden = empty;
 					}
-				);
+				} );
 				if ( items.length > 0 && visible === 0 ) {
 					list.classList.add( 'is-all-past' );
 				}

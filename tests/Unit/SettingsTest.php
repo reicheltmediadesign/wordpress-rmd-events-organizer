@@ -81,6 +81,9 @@ final class SettingsTest extends TestCase {
 		self::assertSame( '', Settings::parse( [ 'single' => [ 'background' => 'custom' ] ] )['single']['background'] );
 		self::assertSame( '#412e1b', Settings::parse( [ 'single' => [ 'background' => '#412E1B' ] ] )['single']['background'] );
 		self::assertSame( '', Settings::parse( [ 'single' => [ 'frame' => 'sometimes' ] ] )['single']['frame'] );
+		self::assertSame( '', $defaults['group'] );
+		self::assertSame( 'month', Settings::parse( [ 'single' => [ 'group' => 'month' ] ] )['single']['group'] );
+		self::assertSame( '', Settings::parse( [ 'single' => [ 'group' => 'week' ] ] )['single']['group'] );
 	}
 
 	public function test_frame_switch_of_0_7_0_is_carried_over(): void {

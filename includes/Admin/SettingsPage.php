@@ -169,6 +169,20 @@ final class SettingsPage {
 				'description'    => __( 'The plain look never shows calendar sheets.', 'rmd-events-organizer' ),
 			]
 		);
+		self::field(
+			'single.group',
+			__( 'Headings between the dates', 'rmd-events-organizer' ),
+			'single',
+			'select',
+			[
+				'options'     => [
+					''      => __( 'None', 'rmd-events-organizer' ),
+					'month' => __( 'Per month', 'rmd-events-organizer' ),
+					'year'  => __( 'Per year', 'rmd-events-organizer' ),
+				],
+				'description' => __( 'For events with many dates: a heading for every month or year.', 'rmd-events-organizer' ),
+			]
+		);
 		self::field( 'display.ics', __( 'Calendar file', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Offer “Add to calendar” (.ics) for upcoming dates', 'rmd-events-organizer' ) ] );
 		self::field( 'display.structured_data', __( 'Structured data', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Describe events for search engines (schema.org JSON-LD)', 'rmd-events-organizer' ) ] );
 		self::field( 'single.nav_prev', __( 'Link to the previous event', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Show the link to the previous event below an event', 'rmd-events-organizer' ) ] );
