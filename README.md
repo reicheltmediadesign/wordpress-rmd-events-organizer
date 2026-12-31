@@ -208,6 +208,7 @@ These standard colours apply to all lists, calendars and event boxes. The plain 
 | Calendar sheet | Show a calendar sheet before each date (never in the plain look) |
 | Number of dates | How many upcoming dates of an event are listed (default 10, at most 100); further dates are counted below the list |
 | Headings between the dates | A heading for every month or year, for events with many dates |
+| Links at the dates | "Add to calendar" and "Enquire about this date" written out or as icons that show their text when pointed at |
 | Calendar file | Offer "Add to calendar" (.ics) |
 | Structured data | Output schema.org JSON-LD on event pages |
 | Link to the previous / next event | Show or hide the two links some themes print below an event |

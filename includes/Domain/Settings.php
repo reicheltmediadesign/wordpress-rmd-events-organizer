@@ -33,6 +33,9 @@ final class Settings {
 	/** Headings between the dates on event pages: none, per month or per year. */
 	public const DATE_GROUPS = [ '', 'month', 'year' ];
 
+	/** Links at the dates on event pages: written out or as icons. The first one is the default. */
+	public const DATE_BUTTONS = [ 'text', 'icon' ];
+
 	/** Frame of the box on event pages: as the standard says, always or never. */
 	public const FRAMES = [ '', 'on', 'off' ];
 
@@ -77,6 +80,7 @@ final class Settings {
 				'badge'      => true,
 				'limit'      => 10,
 				'group'      => '',
+				'buttons'    => 'text',
 				'frame'      => '',
 				'background' => '',
 				'text'       => '',
@@ -139,7 +143,8 @@ final class Settings {
 		if ( ! in_array( $result['single']['frame'], self::FRAMES, true ) ) {
 			$result['single']['frame'] = '';
 		}
-		$result['single']['limit'] = max( 1, min( self::MAX_LIMIT, $result['single']['limit'] ) );
+		$result['single']['buttons'] = self::style( $result['single']['buttons'], self::DATE_BUTTONS );
+		$result['single']['limit']   = max( 1, min( self::MAX_LIMIT, $result['single']['limit'] ) );
 		if ( ! in_array( $result['single']['group'], self::DATE_GROUPS, true ) ) {
 			$result['single']['group'] = '';
 		}
