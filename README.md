@@ -206,6 +206,7 @@ These standard colours apply to all lists, calendars and event boxes. The plain 
 | Dates and details | Add dates, location and details to the page of an event automatically |
 | Look | Card, Banner or Plain |
 | Calendar sheet | Show a calendar sheet before each date (never in the plain look) |
+| Clicked date | Show the date a visitor clicked in a list or calendar on top of the event page, set apart, and the other dates below it. Links in lists and calendars then carry the date (`?eo_date=2027-01-18`); events with a single date look as before |
 | Number of dates | How many upcoming dates of an event are listed (default 10, at most 100); further dates are counted below the list |
 | Headings between the dates | A heading for every month or year, for events with many dates |
 | Links at the dates | "Add to calendar" and "Enquire about this date" written out or as icons that show their text when pointed at |

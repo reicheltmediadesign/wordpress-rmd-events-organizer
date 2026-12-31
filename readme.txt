@@ -4,7 +4,7 @@ Tags: events, calendar, market, recurring events, block
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.8.3
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,9 @@ Yes. Lists carry the end time of each date, and a small script hides dates that 
 Under Events → Settings → Components, or fixed in `wp-config.php`: `define( 'RMD_EO_MODULES', [ 'markets' => false, 'calendar' => true ] );`.
 
 == Changelog ==
+
+= 0.9.0 =
+* A date clicked in a list or calendar is shown on top of the event page, set apart, with the other dates below. Can be switched off under Settings → Event page.
 
 = 0.8.3 =
 * The links at each date of an event ("Add to calendar", "Enquire about this date") stand beside the date instead of below it.

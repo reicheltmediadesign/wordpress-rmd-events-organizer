@@ -74,6 +74,15 @@ final class SingleView {
 			return $content;
 		}
 
-		return EventRenderer::render( $post_id, [ 'page' => true ] ) . $content;
+		// The date a visitor clicked in a list or calendar; it only selects what is shown on top.
+		$date = isset( $_GET[ EventRenderer::DATE_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ EventRenderer::DATE_VAR ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display option.
+
+		return EventRenderer::render(
+			$post_id,
+			[
+				'page' => true,
+				'date' => $date,
+			]
+		) . $content;
 	}
 }

@@ -37,6 +37,9 @@
 						( heading.classList.contains( 'rmd-eo-list__group' ) ||
 							heading.classList.contains(
 								'rmd-eo-event__group'
+							) ||
+							heading.classList.contains(
+								'rmd-eo-event__heading'
 							) )
 					) {
 						heading.hidden = empty;
