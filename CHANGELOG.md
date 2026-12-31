@@ -5,6 +5,21 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-12-31
+
+### Added
+
+- **Standard colours** (Settings → Display): background (white, none or a colour of your own), text, accent and link colour, and border and shadow on or off, for all lists, calendars and event boxes.
+- **Accent colour per block** under “Styles” in the block sidebar of all four blocks.
+- Settings → Event page: switches for the links to the previous and to the next event that themes print below an event.
+- Classes `rmd-eo--no-frame`, `rmd-eo--no-surface` and `rmd-eo--link` on the root element of lists, calendars and event boxes.
+
+### Changed
+
+- **Colours of a block reach its boxes.** Background, text and link colour chosen in the block sidebar used to paint only the area around cards, calendars and event boxes, which stayed white. In looks with boxes they now fill the boxes, and the area around them is no longer painted; lists with calendar sheets and the plain looks are painted as before. Blocks with such colours look different after the update.
+- The colours under Settings → Event page are now exceptions to the standard colours: what is left open follows the standard. Its frame setting became a choice (as the standard, border and shadow, no frame); a frame that was switched off stays off.
+- The classes `rmd-eo-event--no-frame` and `rmd-eo-event--no-surface` of 0.7.0 are replaced by `rmd-eo--no-frame` and `rmd-eo--no-surface`. Colours of the event page are set in the `style` attribute of the box instead of a rule for `.rmd-eo-event--page`.
+
 ## [0.7.0] – 2026-12-31
 
 ### Added

@@ -16,6 +16,46 @@ final class SingleView {
 
 	public static function init(): void {
 		add_filter( 'the_content', [ self::class, 'add_details' ], 20 );
+		add_filter( 'previous_post_link', [ self::class, 'previous_link' ], 10, 4 );
+		add_filter( 'next_post_link', [ self::class, 'next_link' ], 10, 4 );
+	}
+
+	/**
+	 * Themes print links to the previous and next event below an event. The
+	 * settings can switch each of them off.
+	 *
+	 * @param mixed $output Link as HTML.
+	 * @param mixed $format Unused.
+	 * @param mixed $link   Unused.
+	 * @param mixed $post   The adjacent post.
+	 * @return mixed
+	 */
+	public static function previous_link( $output, $format = '', $link = '', $post = null ) {
+		return self::adjacent_link( $output, $post, 'nav_prev' );
+	}
+
+	/**
+	 * @param mixed $output Link as HTML.
+	 * @param mixed $format Unused.
+	 * @param mixed $link   Unused.
+	 * @param mixed $post   The adjacent post.
+	 * @return mixed
+	 */
+	public static function next_link( $output, $format = '', $link = '', $post = null ) {
+		return self::adjacent_link( $output, $post, 'nav_next' );
+	}
+
+	/**
+	 * @param mixed  $output  Link as HTML.
+	 * @param mixed  $post    The adjacent post.
+	 * @param string $setting Key in the settings group "single".
+	 * @return mixed
+	 */
+	private static function adjacent_link( $output, $post, string $setting ) {
+		if ( ! $post instanceof \WP_Post || PostTypes::EVENT !== $post->post_type ) {
+			return $output;
+		}
+		return empty( ( (array) Settings::get( 'single', [] ) )[ $setting ] ) ? '' : $output;
 	}
 
 	/**

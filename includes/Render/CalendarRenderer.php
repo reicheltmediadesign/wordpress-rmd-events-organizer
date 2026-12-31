@@ -36,7 +36,8 @@ final class CalendarRenderer {
 
 	/**
 	 * @param array $args size, style (one of Domain\Settings::CALENDAR_STYLES), month ("YYYY-MM"),
-	 *                    kind, category, tag, location, lang, class.
+	 *                    kind, category, tag, location, lang, class,
+	 *                    colors (a layer of Domain\Look on top of the standard colours).
 	 */
 	public static function render( array $args ): string {
 		if ( ! Modules::is_on( Modules::CALENDAR ) ) {
@@ -91,9 +92,11 @@ final class CalendarRenderer {
 		}
 		$html .= '</tbody></table>';
 
+		$look = Appearance::root( (array) ( $args['colors'] ?? [] ) );
 		return sprintf(
-			'<div class="%s" data-rmd-eo-calendar data-endpoint="%s" data-query="%s" data-month="%s" data-today="%s">%s</div>',
-			esc_attr( trim( 'rmd-eo rmd-eo-calendar rmd-eo-calendar--' . $size . ' rmd-eo-calendar--' . $style . ' ' . ( $args['class'] ?? '' ) ) ),
+			'<div class="%s"%s data-rmd-eo-calendar data-endpoint="%s" data-query="%s" data-month="%s" data-today="%s">%s</div>',
+			esc_attr( trim( 'rmd-eo rmd-eo-calendar rmd-eo-calendar--' . $size . ' rmd-eo-calendar--' . $style . ' ' . $look['classes'] . ' ' . ( $args['class'] ?? '' ) ) ),
+			$look['style'], // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in Appearance::root().
 			esc_url( rest_url( CalendarController::NAMESPACE . '/calendar' ) ),
 			esc_attr(
 				(string) wp_json_encode(

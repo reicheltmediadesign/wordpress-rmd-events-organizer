@@ -8,6 +8,7 @@
 
 namespace RMD\EventsOrganizer;
 
+use RMD\EventsOrganizer\Domain\Look;
 use RMD\EventsOrganizer\Domain\Settings as SettingsData;
 
 defined( 'ABSPATH' ) || exit;
@@ -29,13 +30,10 @@ final class Assets {
 			self::version( 'assets/css/front.css' )
 		);
 
-		$accent = SettingsData::hex_color( (string) ( ( (array) Settings::get( 'display', [] ) )['accent'] ?? '' ) );
-		if ( '' !== $accent ) {
-			wp_add_inline_style( self::FRONT_STYLE, sprintf( '.rmd-eo{--rmd-eo-accent:%s;--rmd-eo-on-accent:%s}', $accent, SettingsData::contrast_color( $accent ) ) );
-		}
-		$event_page = SettingsData::event_page_css( (array) Settings::get( 'single', [] ) );
-		if ( '' !== $event_page ) {
-			wp_add_inline_style( self::FRONT_STYLE, '.rmd-eo.rmd-eo-event--page{' . $event_page . '}' );
+		// The standard colours; what a block or the event page changes travels in its style attribute.
+		$standard = Look::css( SettingsData::look( (array) Settings::get() ) );
+		if ( '' !== $standard ) {
+			wp_add_inline_style( self::FRONT_STYLE, '.rmd-eo{' . $standard . '}' );
 		}
 
 		wp_register_script(

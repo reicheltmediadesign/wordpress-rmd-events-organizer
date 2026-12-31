@@ -45,7 +45,7 @@ Every block comes in three looks. Choose one under **Styles** in the block sideb
 | Events Calendar | Sheet (`default`): one panel, events as tinted labels. Tiles (`tiles`): every day its own tile, days with dates tinted. Plain (`plain`) |
 | Event Details | Card (`default`): dates and location side by side in a box. Banner (`banner`): the dates on the accent colour. Plain (`plain`) |
 
-"Plain" is the bare layout without boxes, shadows and colours, meant as the base for your theme's own stylesheet. The page of a single event takes its look, its colours and the calendar sheets from **Settings → Event page**. The colour of calendar sheets, marked days and buttons is the **accent colour** in the settings.
+"Plain" is the bare layout without boxes, shadows and colours, meant as the base for your theme's own stylesheet. The page of a single event takes its look, its colours and the calendar sheets from **Settings → Event page**. Colours and frame for all of them are under **Settings → Display**; a single block can differ with the colours in its sidebar.
 
 ### Attributes of `[rmd_events]` and `[rmd_markets]`
 
@@ -191,7 +191,13 @@ Events Manager leaves its tables, settings, posts, categories and capabilities i
 | --- | --- |
 | Dates per list | Default number of dates in lists |
 | End time | Show the end time of events |
+| Background | Background of cards, calendars, boxes and calendar sheets: white, none (the page shows through) or a colour of your own |
+| Text | Text on that background; when not set, black or white to suit the background, or the colour of the page when there is no background |
 | Accent colour | Colour of calendar sheets, marked days and buttons; a dark grey when not set |
+| Links | Colour of links; when not set, links in boxes take the text colour and all others the link colour of the theme |
+| Frame | Border and shadow around cards, calendars and boxes |
+
+These standard colours apply to all lists, calendars and event boxes. The plain looks stay without colours. A single block can differ: choose background, text, link and accent colour under **Styles** in the block sidebar. In looks with boxes (Cards, both calendars, Card and Banner of the event details) the colours of a block fill the boxes; in the other looks they fill the block itself.
 
 **Event page** – the box with dates, location and details on the page of an event
 
@@ -202,13 +208,10 @@ Events Manager leaves its tables, settings, posts, categories and capabilities i
 | Calendar sheet | Show a calendar sheet before each date (never in the plain look) |
 | Calendar file | Offer "Add to calendar" (.ics) |
 | Structured data | Output schema.org JSON-LD on event pages |
-| Background | White as the look defines it, none (the page shows through) or a colour of your own |
-| Text | Text colour; when not set, black or white to suit the background, or the colour of the page when there is no background |
-| Accent colour | Calendar sheets, buttons and the banner on event pages; when not set, the accent colour under "Display" |
-| Links | Colour of links in the box; the text colour when not set |
-| Frame | Border and shadow around the box |
+| Link to the previous / next event | Show or hide the two links some themes print below an event |
+| Background, Text, Accent colour, Links, Frame | Only where the box on event pages should differ from the standard colours under "Display"; what is left open follows the standard |
 
-Background, text and frame apply to the looks Card and Banner. The block "Event Details" does not follow these settings; it has its own look and colours in the block sidebar.
+Background, text and frame apply to the looks Card and Banner. The block "Event Details" does not follow the settings of this tab; it takes the standard colours and its own look and colours from the block sidebar.
 
 **Pages and links**
 
@@ -252,7 +255,7 @@ These custom properties adjust the looks; set them on `.rmd-eo`:
 
 Events carry `--rmd-eo-event-color` when their category has a colour.
 
-The box on the page of an event also carries `rmd-eo-event--page` and, depending on the settings, `rmd-eo-event--no-badge`, `rmd-eo-event--no-frame` and `rmd-eo-event--no-surface`. Colours chosen under **Settings → Event page** are set on `.rmd-eo.rmd-eo-event--page`; leave them empty there to set the properties in your stylesheet.
+Depending on the colours in the settings and in the block, the root element also carries `rmd-eo--no-frame` (no border and shadow around boxes), `rmd-eo--no-surface` (boxes without a background) and `rmd-eo--link` (a link colour is set). The box on the page of an event carries `rmd-eo-event--page` and, without calendar sheets, `rmd-eo-event--no-badge`. Standard colours from the settings are set on `.rmd-eo`, colours of a block or of the event page in the `style` attribute of the root element; leave them empty to set the properties in your stylesheet.
 
 ```css
 .rmd-eo {

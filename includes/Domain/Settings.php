@@ -27,8 +27,11 @@ final class Settings {
 	public const CALENDAR_STYLES = [ 'default', 'tiles', 'plain' ];
 	public const EVENT_STYLES    = [ 'default', 'banner', 'plain' ];
 
-	/** Background of the box on event pages that lets the page show through. */
-	public const TRANSPARENT = 'transparent';
+	/** Background that lets the page show through. */
+	public const TRANSPARENT = Look::TRANSPARENT;
+
+	/** Frame of the box on event pages: as the standard says, always or never. */
+	public const FRAMES = [ '', 'on', 'off' ];
 
 	public static function defaults(): array {
 		return [
@@ -61,13 +64,21 @@ final class Settings {
 				'structured_data' => true,
 				'ics'             => true,
 			],
+			'colors'              => [
+				'background' => '',
+				'text'       => '',
+				'link'       => '',
+				'frame'      => true,
+			],
 			'single'              => [
 				'badge'      => true,
-				'frame'      => true,
+				'frame'      => '',
 				'background' => '',
 				'text'       => '',
 				'accent'     => '',
 				'link'       => '',
+				'nav_prev'   => true,
+				'nav_next'   => true,
 			],
 			'calendar'            => [
 				'horizon_months' => 24,
@@ -88,6 +99,11 @@ final class Settings {
 		$raw      = is_array( $raw ) ? $raw : [];
 		$result   = [];
 
+		// Up to 0.7.0 the frame of the event page was a switch: "off" stays, "on" is the standard now.
+		if ( is_array( $raw['single'] ?? null ) && array_key_exists( 'frame', $raw['single'] ) && ! in_array( $raw['single']['frame'], self::FRAMES, true ) ) {
+			$raw['single']['frame'] = in_array( $raw['single']['frame'], [ false, 0, '0' ], true ) ? 'off' : '';
+		}
+
 		foreach ( $defaults as $key => $default ) {
 			$value = $raw[ $key ] ?? null;
 			if ( 'roles' === $key ) {
@@ -107,11 +123,16 @@ final class Settings {
 			$result['display']['single_style'] = self::EVENT_STYLES[0];
 		}
 		$result['display']['accent'] = self::hex_color( $result['display']['accent'] );
-		if ( self::TRANSPARENT !== $result['single']['background'] ) {
-			$result['single']['background'] = self::hex_color( $result['single']['background'] );
+		foreach ( [ 'colors', 'single' ] as $group ) {
+			if ( self::TRANSPARENT !== $result[ $group ]['background'] ) {
+				$result[ $group ]['background'] = self::hex_color( $result[ $group ]['background'] );
+			}
+			$result[ $group ]['text'] = self::hex_color( $result[ $group ]['text'] );
+			$result[ $group ]['link'] = self::hex_color( $result[ $group ]['link'] );
 		}
-		foreach ( [ 'text', 'accent', 'link' ] as $color_key ) {
-			$result['single'][ $color_key ] = self::hex_color( $result['single'][ $color_key ] );
+		$result['single']['accent'] = self::hex_color( $result['single']['accent'] );
+		if ( ! in_array( $result['single']['frame'], self::FRAMES, true ) ) {
+			$result['single']['frame'] = '';
 		}
 		$result['calendar']['horizon_months'] = max( self::MIN_HORIZON, min( self::MAX_HORIZON, $result['calendar']['horizon_months'] ) );
 		foreach ( [ 'event_slug', 'location_slug' ] as $slug_key ) {
@@ -182,34 +203,36 @@ final class Settings {
 	}
 
 	/**
-	 * Custom properties for the box on event pages, as CSS declarations
-	 * ("--rmd-eo-surface:#000;…"); '' when no colour is set.
+	 * The standard look of lists, calendars and event boxes, as a layer for Look.
 	 *
-	 * @param array $single The group "single" of the settings.
+	 * @param array $settings Parsed settings.
 	 */
-	public static function event_page_css( array $single ): string {
-		$background = (string) ( $single['background'] ?? '' );
-		$text       = self::hex_color( (string) ( $single['text'] ?? '' ) );
-		$accent     = self::hex_color( (string) ( $single['accent'] ?? '' ) );
-		$link       = self::hex_color( (string) ( $single['link'] ?? '' ) );
-		$css        = '';
+	public static function look( array $settings ): array {
+		$colors = (array) ( $settings['colors'] ?? [] );
+		return Look::layer(
+			[
+				'background' => $colors['background'] ?? '',
+				'text'       => $colors['text'] ?? '',
+				'link'       => $colors['link'] ?? '',
+				'accent'     => ( (array) ( $settings['display'] ?? [] ) )['accent'] ?? '',
+				'frame'      => ! isset( $colors['frame'] ) || ! empty( $colors['frame'] ),
+			]
+		);
+	}
 
-		if ( self::TRANSPARENT === $background ) {
-			// Without a background of its own the box takes the text colour of the page.
-			$css .= '--rmd-eo-surface:transparent;--rmd-eo-on-surface:' . ( '' !== $text ? $text : 'inherit' ) . ';';
-		} elseif ( '' !== self::hex_color( $background ) ) {
-			$background = self::hex_color( $background );
-			$css       .= '--rmd-eo-surface:' . $background . ';--rmd-eo-on-surface:' . ( '' !== $text ? $text : self::contrast_color( $background ) ) . ';';
-		} elseif ( '' !== $text ) {
-			$css .= '--rmd-eo-on-surface:' . $text . ';';
-		}
-		if ( '' !== $accent ) {
-			$css .= '--rmd-eo-accent:' . $accent . ';--rmd-eo-on-accent:' . self::contrast_color( $accent ) . ';';
-		}
-		if ( '' !== $link ) {
-			$css .= '--rmd-eo-link:' . $link . ';';
-		}
-		return $css;
+	/**
+	 * Where the box on event pages differs from the standard, as a layer for Look.
+	 *
+	 * @param array $settings Parsed settings.
+	 */
+	public static function event_page_look( array $settings ): array {
+		$single = (array) ( $settings['single'] ?? [] );
+		$frame  = (string) ( $single['frame'] ?? '' );
+		return Look::layer(
+			[
+				'frame' => 'on' === $frame ? true : ( 'off' === $frame ? false : null ),
+			] + $single
+		);
 	}
 
 	/**

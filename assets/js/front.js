@@ -127,6 +127,13 @@
 					/\s*is-loading/,
 					''
 				);
+				// Colours of the block travel in the style attribute, which the response does not know.
+				if ( calendar.hasAttribute( 'style' ) ) {
+					fresh.setAttribute(
+						'style',
+						calendar.getAttribute( 'style' )
+					);
+				}
 				// The links in the response point at the REST URL; aim them at this page.
 				fresh
 					.querySelectorAll( 'a[data-month]' )

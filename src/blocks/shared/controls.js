@@ -9,6 +9,7 @@ import {
 	ToggleControl,
 	__experimentalNumberControl as NumberControl, // eslint-disable-line @wordpress/no-unsafe-wp-apis
 } from '@wordpress/components';
+import { InspectorControls, PanelColorSettings } from '@wordpress/block-editor';
 import apiFetch from '@wordpress/api-fetch';
 
 let choicesPromise = null;
@@ -353,11 +354,54 @@ export function previewAttributes( attributes ) {
 	const match = /(?:^|\s)is-style-([a-z0-9-]+)/.exec(
 		attributes.className || ''
 	);
+	const preset = ( slug ) => ( slug ? 'var:preset|color|' + slug : '' );
 	return {
 		...attributes,
 		isPreview: true,
 		previewStyle: match ? match[ 1 ] : '',
+		// The preview request also leaves out the colours of the block.
+		previewColors: {
+			background:
+				preset( attributes.backgroundColor ) ||
+				attributes.style?.color?.background ||
+				'',
+			text:
+				preset( attributes.textColor ) ||
+				attributes.style?.color?.text ||
+				'',
+			link: attributes.style?.elements?.link?.color?.text || '',
+		},
 	};
+}
+
+/**
+ * Accent colour of one block, beside the colours of the block editor.
+ *
+ * @param {Object}   props               Props.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Setter.
+ * @return {Element} Panel in the "Styles" tab.
+ */
+export function AccentColor( { attributes, setAttributes } ) {
+	return (
+		<InspectorControls group="styles">
+			<PanelColorSettings
+				title={ __( 'Accent colour', 'rmd-events-organizer' ) }
+				initialOpen={ false }
+				colorSettings={ [
+					{
+						value: attributes.accentColor,
+						onChange: ( color ) =>
+							setAttributes( { accentColor: color || '' } ),
+						label: __(
+							'Calendar sheets, marked days, buttons',
+							'rmd-events-organizer'
+						),
+					},
+				] }
+			/>
+		</InspectorControls>
+	);
 }
 
 export function Loading() {

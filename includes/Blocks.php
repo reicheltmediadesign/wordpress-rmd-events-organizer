@@ -10,6 +10,7 @@ namespace RMD\EventsOrganizer;
 
 use RMD\EventsOrganizer\Domain\Dates;
 use RMD\EventsOrganizer\Domain\Kinds;
+use RMD\EventsOrganizer\Domain\Look;
 use RMD\EventsOrganizer\Domain\Settings as SettingsData;
 use RMD\EventsOrganizer\Render\CalendarRenderer;
 use RMD\EventsOrganizer\Render\EventRenderer;
@@ -100,9 +101,11 @@ final class Blocks {
 				'empty_text'       => sanitize_text_field( (string) ( $attributes['emptyText'] ?? '' ) ),
 				'follow_day'       => empty( $attributes['isPreview'] ),
 				'style'            => self::style( $attributes ),
+				'colors'           => self::colors( $attributes ),
 			]
 		);
-		return self::wrap( $html );
+		// Calendar sheet and plain lists have no boxes: their colours paint the block itself.
+		return self::wrap( $html, in_array( self::style( $attributes ), [ 'cards' ], true ) ? [] : self::colors( $attributes ) );
 	}
 
 	/**
@@ -121,6 +124,7 @@ final class Blocks {
 			[
 				'size'     => sanitize_key( (string) ( $attributes['size'] ?? 'full' ) ),
 				'style'    => self::style( $attributes ),
+				'colors'   => self::colors( $attributes ),
 				'month'    => Dates::is_valid_month( $month ) ? $month : '',
 				'kind'     => sanitize_key( (string) ( $attributes['kind'] ?? '' ) ),
 				'category' => sanitize_text_field( (string) ( $attributes['category'] ?? '' ) ),
@@ -128,7 +132,7 @@ final class Blocks {
 				'location' => absint( $attributes['location'] ?? 0 ),
 			]
 		);
-		return self::wrap( $html );
+		return self::wrap( $html, in_array( self::style( $attributes ), [ 'plain' ], true ) ? self::colors( $attributes ) : [] );
 	}
 
 	/**
@@ -143,16 +147,67 @@ final class Blocks {
 		$html  = EventRenderer::render(
 			$event_id,
 			[
-				'title' => ! empty( $attributes['showTitle'] ),
+				'title'  => ! empty( $attributes['showTitle'] ),
 				// A block without a chosen style shows the first one, not the setting for event pages.
-				'style' => '' !== $style ? $style : SettingsData::EVENT_STYLES[0],
+				'style'  => '' !== $style ? $style : SettingsData::EVENT_STYLES[0],
+				'colors' => self::colors( $attributes ),
 			]
 		);
 
 		if ( '' === $html && ! empty( $attributes['isPreview'] ) ) {
 			$html = '<p class="rmd-eo-editor-hint">' . esc_html__( 'Choose a published event in the block settings.', 'rmd-events-organizer' ) . '</p>';
 		}
-		return self::wrap( $html );
+		return self::wrap( $html, 'plain' === $style ? self::colors( $attributes ) : [] );
+	}
+
+	/**
+	 * The colours chosen for one block, as a layer for Domain\Look: background,
+	 * text and links from the colour settings of the block editor, plus the
+	 * accent colour. The editor preview drops them and sends them separately.
+	 *
+	 * @param array<string, mixed> $attributes
+	 * @return array{background: string, text: string, accent: string, link: string, frame: bool|null}
+	 */
+	private static function colors( array $attributes ): array {
+		$style = (array) ( $attributes['style'] ?? [] );
+		$color = (array) ( $style['color'] ?? [] );
+		$own   = [
+			'background' => ! empty( $attributes['backgroundColor'] ) ? 'var:preset|color|' . $attributes['backgroundColor'] : ( $color['background'] ?? '' ),
+			'text'       => ! empty( $attributes['textColor'] ) ? 'var:preset|color|' . $attributes['textColor'] : ( $color['text'] ?? '' ),
+			'link'       => $style['elements']['link']['color']['text'] ?? '',
+		];
+		if ( ! empty( $attributes['previewColors'] ) && is_array( $attributes['previewColors'] ) ) {
+			$own = array_intersect_key( $attributes['previewColors'], $own ) + $own;
+		}
+		$own['accent'] = $attributes['accentColor'] ?? '';
+
+		return Look::layer(
+			array_map(
+				static function ( $value ): string {
+					return is_string( $value ) ? self::preset_color( $value ) : '';
+				},
+				$own
+			)
+		);
+	}
+
+	/**
+	 * Turns a colour of the palette ("var:preset|color|slug") into its value,
+	 * so that readable text can be worked out for it.
+	 */
+	private static function preset_color( string $value ): string {
+		if ( 0 !== strpos( $value, 'var:preset|color|' ) ) {
+			return $value;
+		}
+		$slug = sanitize_key( substr( $value, strlen( 'var:preset|color|' ) ) );
+		foreach ( (array) wp_get_global_settings( [ 'color', 'palette' ] ) as $palette ) {
+			foreach ( (array) $palette as $entry ) {
+				if ( is_array( $entry ) && ( $entry['slug'] ?? '' ) === $slug && '' !== Look::color( (string) ( $entry['color'] ?? '' ) ) ) {
+					return (string) $entry['color'];
+				}
+			}
+		}
+		return 'var(--wp--preset--color--' . $slug . ')';
 	}
 
 	/**
@@ -169,12 +224,33 @@ final class Blocks {
 	}
 
 	/**
-	 * Adds the block wrapper (alignment, colours, spacing, anchor).
+	 * Adds the block wrapper (alignment, spacing, anchor). The colours of a
+	 * block go to its boxes (see colors()); only a look without boxes paints
+	 * the wrapper with them.
+	 *
+	 * @param array $colors Layer of Domain\Look to paint the wrapper with, empty for none.
 	 */
-	private static function wrap( string $html ): string {
+	private static function wrap( string $html, array $colors = [] ): string {
 		if ( '' === $html ) {
 			return '';
 		}
-		return '<div ' . get_block_wrapper_attributes() . '>' . $html . '</div>';
+		$extra = [];
+		$css   = '';
+		$class = '';
+		if ( '' !== ( $colors['background'] ?? '' ) ) {
+			$css   .= 'background-color:' . $colors['background'] . ';';
+			$class .= ' has-background';
+		}
+		if ( '' !== ( $colors['text'] ?? '' ) ) {
+			$css   .= 'color:' . $colors['text'] . ';';
+			$class .= ' has-text-color';
+		}
+		if ( '' !== $css ) {
+			$extra = [
+				'style' => $css,
+				'class' => trim( $class ),
+			];
+		}
+		return '<div ' . get_block_wrapper_attributes( $extra ) . '>' . $html . '</div>';
 	}
 }
