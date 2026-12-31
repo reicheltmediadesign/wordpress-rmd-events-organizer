@@ -78,6 +78,7 @@ final class Settings {
 			],
 			'single'              => [
 				'badge'      => true,
+				'selected'   => true,
 				'limit'      => 10,
 				'group'      => '',
 				'buttons'    => 'text',

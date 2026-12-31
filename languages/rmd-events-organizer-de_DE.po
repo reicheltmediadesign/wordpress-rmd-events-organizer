@@ -2161,3 +2161,18 @@ msgstr "Nur Symbole"
 
 msgid "“Add to calendar” and “Enquire about this date” stand beside each date. As icons they take less room; the text appears when pointing at them."
 msgstr "„Zum Kalender hinzufügen“ und „Anfrage zu diesem Termin“ stehen neben jedem Termin. Als Symbole brauchen sie weniger Platz; der Text erscheint, wenn man mit der Maus darauf zeigt."
+
+msgid "Selected date"
+msgstr "Ausgewählter Termin"
+
+msgid "Further dates"
+msgstr "Weitere Termine"
+
+msgid "Clicked date"
+msgstr "Angeklickter Termin"
+
+msgid "Show the date a visitor clicked in a list or calendar on top, the other dates below it"
+msgstr "Den Termin, den ein Besucher in einer Liste oder im Kalender angeklickt hat, oben zeigen, die übrigen Termine darunter"
+
+msgid "Links in lists and calendars then carry the date in their address (“?eo_date=2027-01-18”). Events with a single date look as before."
+msgstr "Links in Listen und Kalendern tragen den Termin dann in ihrer Adresse („?eo_date=2027-01-18“). Veranstaltungen mit nur einem Termin sehen aus wie bisher."

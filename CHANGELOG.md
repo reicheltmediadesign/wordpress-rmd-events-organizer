@@ -5,6 +5,12 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] – 2026-12-31
+
+### Added
+
+- **The clicked date on top of the event page.** A visitor who clicks a date in a list or calendar now finds exactly that date set apart on top of the event page (“Selected date”), with the other dates below (“Further dates”). Links in lists and calendars carry the date for this (`?eo_date=2027-01-18`). Events with a single date look as before. Can be switched off under Settings → Event page → Clicked date.
+
 ## [0.8.3] – 2026-12-31
 
 ### Added

@@ -83,6 +83,8 @@ final class SettingsTest extends TestCase {
 		self::assertSame( '', Settings::parse( [ 'single' => [ 'frame' => 'sometimes' ] ] )['single']['frame'] );
 		self::assertSame( '', $defaults['group'] );
 		self::assertSame( 10, $defaults['limit'] );
+		self::assertTrue( $defaults['selected'] );
+		self::assertFalse( Settings::parse( [ 'single' => [ 'selected' => '0' ] ] )['single']['selected'] );
 		self::assertSame( 'text', $defaults['buttons'] );
 		self::assertSame( 'icon', Settings::parse( [ 'single' => [ 'buttons' => 'icon' ] ] )['single']['buttons'] );
 		self::assertSame( 'text', Settings::parse( [ 'single' => [ 'buttons' => 'huge' ] ] )['single']['buttons'] );

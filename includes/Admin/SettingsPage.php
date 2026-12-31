@@ -170,6 +170,16 @@ final class SettingsPage {
 			]
 		);
 		self::field(
+			'single.selected',
+			__( 'Clicked date', 'rmd-events-organizer' ),
+			'single',
+			'checkbox',
+			[
+				'checkbox_label' => __( 'Show the date a visitor clicked in a list or calendar on top, the other dates below it', 'rmd-events-organizer' ),
+				'description'    => __( 'Links in lists and calendars then carry the date in their address (“?eo_date=2027-01-18”). Events with a single date look as before.', 'rmd-events-organizer' ),
+			]
+		);
+		self::field(
 			'single.limit',
 			__( 'Number of dates', 'rmd-events-organizer' ),
 			'single',

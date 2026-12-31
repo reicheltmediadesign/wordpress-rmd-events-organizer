@@ -228,7 +228,7 @@ final class CalendarRenderer {
 				esc_attr( sanitize_html_class( (string) $occurrence['kind'] ) ),
 				$occurrence['cancelled'] ? ' is-cancelled' : ( ! empty( $occurrence['withdrawn'] ) ? ' is-withdrawn' : '' ),
 				'' !== $color ? ' style="--rmd-eo-event-color:' . esc_attr( $color ) . '"' : '',
-				esc_url( (string) get_permalink( (int) $occurrence['event_id'] ) ),
+				esc_url( EventRenderer::date_url( $occurrence ) ),
 				'' !== $time ? '<span class="rmd-eo-day__time">' . esc_html( $time ) . '</span> ' : '',
 				esc_html( get_the_title( (int) $occurrence['event_id'] ) )
 			);
@@ -249,7 +249,12 @@ final class CalendarRenderer {
 			return add_query_arg( ListRenderer::DAY_VAR, $date, (string) get_permalink( $page_id ) );
 		}
 		$event_ids = array_unique( array_column( $occurrences, 'event_id' ) );
-		return 1 === count( $event_ids ) ? (string) get_permalink( (int) $event_ids[0] ) : '';
+		return 1 === count( $event_ids ) ? EventRenderer::date_url(
+			[
+				'event_id'   => (int) $event_ids[0],
+				'start_date' => $date,
+			]
+		) : '';
 	}
 
 	private static function weekday_name( string $weekday, bool $short ): string {

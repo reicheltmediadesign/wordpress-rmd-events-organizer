@@ -653,6 +653,34 @@
 	color: var(--rmd-eo-link, inherit);
 }
 
+/* The date a visitor clicked in a list or calendar, set apart on top. */
+
+.rmd-eo-event__selected {
+	margin-bottom: 1.4em;
+}
+
+.rmd-eo-event__selected .rmd-eo-event__when {
+	font-weight: 700;
+}
+
+.rmd-eo-event--default .rmd-eo-event__selected .rmd-eo-event__date,
+.rmd-eo-event--banner .rmd-eo-event__selected .rmd-eo-event__date {
+	padding: 0.9em 1em;
+	border: 1px solid color-mix(in srgb, var(--rmd-eo-event-color, var(--rmd-eo-accent)) 55%, transparent);
+	border-radius: var(--rmd-eo-radius);
+	background: color-mix(in srgb, var(--rmd-eo-event-color, var(--rmd-eo-accent)) 14%, transparent);
+}
+
+.rmd-eo-event--default .rmd-eo-event__selected .rmd-eo-event__when,
+.rmd-eo-event--banner .rmd-eo-event__selected .rmd-eo-event__when {
+	font-size: 1.25em;
+}
+
+.rmd-eo-event--banner .rmd-eo-event__selected .rmd-eo-event__date {
+	border-color: rgba(255, 255, 255, 0.45);
+	background: rgba(255, 255, 255, 0.14);
+}
+
 /* Banner: the dates on the accent colour, the rest below. */
 
 .rmd-eo-event--banner > * {

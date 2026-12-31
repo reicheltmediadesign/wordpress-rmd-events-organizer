@@ -162,7 +162,7 @@ final class ListRenderer {
 		$html .= sprintf(
 			'<h%1$d class="rmd-eo-item__title"><a href="%2$s">%3$s</a></h%1$d>',
 			$level,
-			esc_url( (string) get_permalink( $event_id ) ),
+			esc_url( EventRenderer::date_url( $occurrence ) ),
 			esc_html( get_the_title( $event_id ) )
 		);
 

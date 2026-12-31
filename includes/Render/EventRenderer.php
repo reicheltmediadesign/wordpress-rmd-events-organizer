@@ -9,6 +9,8 @@
 namespace RMD\EventsOrganizer\Render;
 
 use RMD\EventsOrganizer\Assets;
+use RMD\EventsOrganizer\Clock;
+use RMD\EventsOrganizer\Domain\Dates;
 use RMD\EventsOrganizer\Domain\Kinds;
 use RMD\EventsOrganizer\Domain\Occurrence;
 use RMD\EventsOrganizer\Domain\Settings as SettingsData;
@@ -26,12 +28,16 @@ final class EventRenderer {
 	/** Upcoming dates shown unless the settings for event pages say otherwise. */
 	public const MAX_DATES = 10;
 
+	/** Query variable that carries the clicked date from a list or calendar to the event page. */
+	public const DATE_VAR = 'eo_date';
+
 	/**
 	 * @param array $args class, title (bool): also print the event title as a link,
 	 *                    style (one of Domain\Settings::EVENT_STYLES; default: the setting for event pages),
 	 *                    page (bool): the box of the event page, which follows the settings
 	 *                    for it (calendar sheet, frame, colours),
-	 *                    colors (a layer of Domain\Look on top of the standard colours).
+	 *                    colors (a layer of Domain\Look on top of the standard colours),
+	 *                    date ("Y-m-d", only with page): the date a visitor clicked, shown on top.
 	 */
 	public static function render( int $event_id, array $args = [] ): string {
 		$post = get_post( $event_id );
@@ -49,7 +55,9 @@ final class EventRenderer {
 		$group   = '';
 		$limit   = self::MAX_DATES;
 		$icons   = false;
+		$date    = '';
 		if ( ! empty( $args['page'] ) ) {
+			$date  = self::selected_dates_on() ? (string) ( $args['date'] ?? '' ) : '';
 			$icons = 'icon' === ( ( (array) Settings::get( 'single', [] ) )['buttons'] ?? '' );
 			if ( $icons ) {
 				$classes[] = 'rmd-eo-event--icon-buttons';
@@ -76,7 +84,18 @@ final class EventRenderer {
 			$html .= '<p class="rmd-eo-event__status">' . esc_html__( 'We are not taking part in this market.', 'rmd-events-organizer' ) . '</p>';
 		}
 
-		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ), $badge, $group, $limit, $icons );
+		$html .= self::dates(
+			$event_id,
+			[
+				'contact_url' => ! empty( $details['contact'] ) ? self::contact_page() : '',
+				'title'       => html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ),
+				'badge'       => $badge,
+				'group'       => $group,
+				'limit'       => $limit,
+				'icons'       => $icons,
+				'date'        => $date,
+			]
+		);
 		$html .= self::location( EventRepository::location_id( $event_id ), Kinds::MARKET === $kind ? $details : [] );
 		$html .= self::facts( $details );
 
@@ -106,23 +125,62 @@ final class EventRenderer {
 	}
 
 	/**
-	 * @param string $contact_url Address of the contact page, '' for no contact links.
-	 * @param string $title       Plain title of the event, for the contact links.
-	 * @param bool   $badge       Whether each date gets a calendar sheet.
-	 * @param string $group       Headings between the dates: 'month', 'year' or '' for none.
-	 * @param int    $limit       Number of upcoming dates to show.
-	 * @param bool   $icons       Whether the links at each date are icons instead of text.
+	 * Whether lists and calendars pass the clicked date on to the event page.
 	 */
-	private static function dates( int $event_id, string $contact_url = '', string $title = '', bool $badge = true, string $group = '', int $limit = self::MAX_DATES, bool $icons = false ): string {
+	private static function selected_dates_on(): bool {
+		return ! empty( ( (array) Settings::get( 'single', [] ) )['selected'] );
+	}
+
+	/**
+	 * Address of an event for one of its dates. The date travels along, so
+	 * the event page can show it on top (setting for event pages).
+	 *
+	 * @param array $occurrence Needs event_id and start_date.
+	 */
+	public static function date_url( array $occurrence ): string {
+		$url  = (string) get_permalink( (int) ( $occurrence['event_id'] ?? 0 ) );
+		$date = (string) ( $occurrence['start_date'] ?? '' );
+		if ( '' === $url || ! Dates::is_valid( $date ) || ! self::selected_dates_on() ) {
+			return $url;
+		}
+		return add_query_arg( self::DATE_VAR, $date, $url );
+	}
+
+	/**
+	 * @param array $options contact_url ('' for no contact links), title (plain, for the
+	 *                       contact links), badge (bool), group ('month', 'year' or ''),
+	 *                       limit (int), icons (bool), date ("Y-m-d": the date to show on top).
+	 */
+	private static function dates( int $event_id, array $options ): string {
+		$limit    = max( 1, (int) ( $options['limit'] ?? self::MAX_DATES ) );
+		$group    = (string) ( $options['group'] ?? '' );
+		$selected = self::selected( $event_id, (string) ( $options['date'] ?? '' ) );
 		$upcoming = OccurrenceQuery::find(
 			[
 				'event_id' => $event_id,
 				'scope'    => 'upcoming',
-				'limit'    => $limit,
+				'limit'    => $limit + count( $selected ),
 			]
 		);
-		$items    = $upcoming['items'];
-		$ended    = false;
+		// Nothing to set apart when the clicked date is the only one left.
+		if ( $upcoming['total'] <= count( $selected ) ) {
+			$selected = [];
+		}
+		$chosen = array_map( 'intval', array_column( $selected, 'id' ) );
+		$items  = array_slice(
+			array_values(
+				array_filter(
+					$upcoming['items'],
+					static function ( array $occurrence ) use ( $chosen ): bool {
+						return ! in_array( (int) $occurrence['id'], $chosen, true );
+					}
+				)
+			),
+			0,
+			$limit
+		);
+		$more   = $upcoming['total'] - count( $selected ) - count( $items );
+		$ended  = false;
 
 		if ( [] === $items ) {
 			$items = OccurrenceQuery::find(
@@ -138,10 +196,26 @@ final class EventRenderer {
 			return '';
 		}
 
-		$with_ics = ! $ended && ! empty( ( (array) Settings::get( 'display', [] ) )['ics'] );
-		$field    = SettingsData::field_name( (string) ( ( (array) Settings::get( 'contact', [] ) )['field'] ?? '' ) );
-		$html     = '<div class="rmd-eo-event__section rmd-eo-event__dates">';
-		$html    .= '<h2 class="rmd-eo-event__heading">' . esc_html__( 'Dates', 'rmd-events-organizer' ) . '</h2>';
+		$item = [
+			'badge'       => ! empty( $options['badge'] ),
+			'icons'       => ! empty( $options['icons'] ),
+			'ics'         => ! $ended && ! empty( ( (array) Settings::get( 'display', [] ) )['ics'] ),
+			'contact_url' => $ended ? '' : (string) ( $options['contact_url'] ?? '' ),
+			'field'       => SettingsData::field_name( (string) ( ( (array) Settings::get( 'contact', [] ) )['field'] ?? '' ) ),
+			'title'       => (string) ( $options['title'] ?? '' ),
+		];
+		$html = '<div class="rmd-eo-event__section rmd-eo-event__dates">';
+		if ( [] !== $selected ) {
+			// A list of its own, so front.js hides it with its heading once the date is over.
+			$html .= '<div class="rmd-eo-event__selected" data-rmd-eo-upcoming>';
+			$html .= '<h2 class="rmd-eo-event__heading">' . esc_html__( 'Selected date', 'rmd-events-organizer' ) . '</h2>';
+			$html .= '<ul class="rmd-eo-event__date-list">';
+			foreach ( $selected as $occurrence ) {
+				$html .= self::date_item( $occurrence, $item );
+			}
+			$html .= '</ul></div>';
+		}
+		$html .= '<h2 class="rmd-eo-event__heading">' . esc_html( [] !== $selected ? __( 'Further dates', 'rmd-events-organizer' ) : __( 'Dates', 'rmd-events-organizer' ) ) . '</h2>';
 		// With headings every month or year is a list of its own; front.js hides a heading together with its list.
 		$grouped = '' !== $group && ! $ended;
 		$current = null;
@@ -154,50 +228,89 @@ final class EventRenderer {
 					$current = $label;
 				}
 			}
-			$html .= sprintf( '<li class="rmd-eo-event__date%s" data-end="%d">', $occurrence['cancelled'] ? ' is-cancelled' : ( $occurrence['withdrawn'] ? ' is-withdrawn' : '' ), (int) $occurrence['end_ts'] );
-			if ( $badge ) {
-				$html .= '<span class="rmd-eo-event__badge rmd-eo-item__badge" aria-hidden="true">' . ListRenderer::badge( (string) $occurrence['start_date'] ) . '</span>';
-			}
-			$html .= '<span class="rmd-eo-event__date-text"><span class="rmd-eo-event__date-main"><span class="rmd-eo-event__when">' . esc_html( Formatter::when( $occurrence ) ) . '</span>';
-			if ( $occurrence['cancelled'] ) {
-				$html .= ' <span class="rmd-eo-event__cancelled">' . esc_html__( 'Cancelled', 'rmd-events-organizer' ) . '</span>';
-			} elseif ( $occurrence['withdrawn'] ) {
-				$html .= ' <span class="rmd-eo-event__cancelled">' . esc_html__( 'We are not taking part', 'rmd-events-organizer' ) . '</span>';
-			}
-			if ( '' !== $occurrence['note'] ) {
-				$html .= ' <span class="rmd-eo-event__note">' . esc_html( (string) $occurrence['note'] ) . '</span>';
-			}
-			$html .= '</span>';
-
-			$actions = '';
-			if ( $with_ics && ! $occurrence['cancelled'] && ! $occurrence['withdrawn'] ) {
-				$actions .= self::action( 'ics', Ics::url( (int) $occurrence['id'] ), __( 'Add to calendar', 'rmd-events-organizer' ), $icons );
-			}
-			if ( '' !== $contact_url && ! $ended && ! $occurrence['cancelled'] && ! $occurrence['withdrawn'] ) {
-				/* translators: 1: name of the event, 2: date and time */
-				$subject  = sprintf( _x( '%1$s (%2$s)', 'event and date in the contact form', 'rmd-events-organizer' ), $title, Formatter::when( $occurrence ) );
-				$actions .= self::action( 'contact', add_query_arg( $field, rawurlencode( $subject ), $contact_url ), __( 'Enquire about this date', 'rmd-events-organizer' ), $icons );
-			}
-			if ( '' !== $actions ) {
-				$html .= ' <span class="rmd-eo-event__actions">' . $actions . '</span>';
-			}
-			$html .= '</span></li>';
+			$html .= self::date_item( $occurrence, $item );
 		}
 		$html .= $grouped ? '</ul></div>' : '</ul>';
 
 		if ( $ended ) {
 			$html .= '<p class="rmd-eo-event__ended">' . esc_html__( 'This date is in the past.', 'rmd-events-organizer' ) . '</p>';
-		} elseif ( $upcoming['total'] > count( $items ) ) {
+		} elseif ( $more > 0 ) {
 			$html .= '<p class="rmd-eo-event__more">' . esc_html(
 				sprintf(
 					/* translators: %d: number of further dates */
-					_n( '… and %d more date.', '… and %d more dates.', $upcoming['total'] - count( $items ), 'rmd-events-organizer' ),
-					$upcoming['total'] - count( $items )
+					_n( '… and %d more date.', '… and %d more dates.', $more, 'rmd-events-organizer' ),
+					$more
 				)
 			) . '</p>';
 		}
 
 		return $html . '</div>';
+	}
+
+	/**
+	 * The upcoming dates of an event that start on the given day.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function selected( int $event_id, string $date ): array {
+		if ( ! Dates::is_valid( $date ) ) {
+			return [];
+		}
+		$found = OccurrenceQuery::find(
+			[
+				'event_id' => $event_id,
+				'from'     => $date,
+				'to'       => $date,
+				'order'    => 'asc',
+			]
+		)['items'];
+		$now   = Clock::timestamp();
+		return array_values(
+			array_filter(
+				$found,
+				static function ( array $occurrence ) use ( $date, $now ): bool {
+					return $date === (string) $occurrence['start_date'] && (int) $occurrence['end_ts'] >= $now;
+				}
+			)
+		);
+	}
+
+	/**
+	 * One date as a list item.
+	 *
+	 * @param array $occurrence Row of OccurrenceQuery.
+	 * @param array $item       badge, icons, ics (bool), contact_url, field, title.
+	 */
+	private static function date_item( array $occurrence, array $item ): string {
+		$off  = $occurrence['cancelled'] || $occurrence['withdrawn'];
+		$html = sprintf( '<li class="rmd-eo-event__date%s" data-end="%d">', $occurrence['cancelled'] ? ' is-cancelled' : ( $occurrence['withdrawn'] ? ' is-withdrawn' : '' ), (int) $occurrence['end_ts'] );
+		if ( $item['badge'] ) {
+			$html .= '<span class="rmd-eo-event__badge rmd-eo-item__badge" aria-hidden="true">' . ListRenderer::badge( (string) $occurrence['start_date'] ) . '</span>';
+		}
+		$html .= '<span class="rmd-eo-event__date-text"><span class="rmd-eo-event__date-main"><span class="rmd-eo-event__when">' . esc_html( Formatter::when( $occurrence ) ) . '</span>';
+		if ( $occurrence['cancelled'] ) {
+			$html .= ' <span class="rmd-eo-event__cancelled">' . esc_html__( 'Cancelled', 'rmd-events-organizer' ) . '</span>';
+		} elseif ( $occurrence['withdrawn'] ) {
+			$html .= ' <span class="rmd-eo-event__cancelled">' . esc_html__( 'We are not taking part', 'rmd-events-organizer' ) . '</span>';
+		}
+		if ( '' !== $occurrence['note'] ) {
+			$html .= ' <span class="rmd-eo-event__note">' . esc_html( (string) $occurrence['note'] ) . '</span>';
+		}
+		$html .= '</span>';
+
+		$actions = '';
+		if ( $item['ics'] && ! $off ) {
+			$actions .= self::action( 'ics', Ics::url( (int) $occurrence['id'] ), __( 'Add to calendar', 'rmd-events-organizer' ), $item['icons'] );
+		}
+		if ( '' !== $item['contact_url'] && ! $off ) {
+			/* translators: 1: name of the event, 2: date and time */
+			$subject  = sprintf( _x( '%1$s (%2$s)', 'event and date in the contact form', 'rmd-events-organizer' ), $item['title'], Formatter::when( $occurrence ) );
+			$actions .= self::action( 'contact', add_query_arg( $item['field'], rawurlencode( $subject ), $item['contact_url'] ), __( 'Enquire about this date', 'rmd-events-organizer' ), $item['icons'] );
+		}
+		if ( '' !== $actions ) {
+			$html .= ' <span class="rmd-eo-event__actions">' . $actions . '</span>';
+		}
+		return $html . '</span></li>';
 	}
 
 	/**
