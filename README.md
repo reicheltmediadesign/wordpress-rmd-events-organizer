@@ -45,7 +45,7 @@ Every block comes in three looks. Choose one under **Styles** in the block sideb
 | Events Calendar | Sheet (`default`): one panel, events as tinted labels. Tiles (`tiles`): every day its own tile, days with dates tinted. Plain (`plain`) |
 | Event Details | Card (`default`): dates and location side by side in a box. Banner (`banner`): the dates on the accent colour. Plain (`plain`) |
 
-"Plain" is the bare layout without boxes, shadows and colours, meant as the base for your theme's own stylesheet. The page of a single event takes its look from **Settings → Look of the event page**. The colour of calendar sheets, marked days and buttons is the **accent colour** in the settings.
+"Plain" is the bare layout without boxes, shadows and colours, meant as the base for your theme's own stylesheet. The page of a single event takes its look, its colours and the calendar sheets from **Settings → Event page**. The colour of calendar sheets, marked days and buttons is the **accent colour** in the settings.
 
 ### Attributes of `[rmd_events]` and `[rmd_markets]`
 
@@ -174,25 +174,50 @@ Events Manager leaves its tables, settings, posts, categories and capabilities i
 
 ## Settings
 
-**Events → Settings** (administrators only).
+**Events → Settings** (administrators only). The page has four tabs.
+
+**General**
 
 | Setting | Meaning |
 | --- | --- |
 | Components | Switch locations, market dates, the calendar and the import on or off |
+| Repeat ahead (months) | How far ahead dates of rules without an end are created |
+| Roles | Roles that may manage events besides administrators |
+| Delete data | Remove all data when the plugin is deleted |
+
+**Display**
+
+| Setting | Meaning |
+| --- | --- |
 | Dates per list | Default number of dates in lists |
 | End time | Show the end time of events |
-| Event page | Add dates, location and details to the page of an event automatically |
-| Look of the event page | Card, Banner or Plain for those dates and details |
 | Accent colour | Colour of calendar sheets, marked days and buttons; a dark grey when not set |
+
+**Event page** – the box with dates, location and details on the page of an event
+
+| Setting | Meaning |
+| --- | --- |
+| Dates and details | Add dates, location and details to the page of an event automatically |
+| Look | Card, Banner or Plain |
+| Calendar sheet | Show a calendar sheet before each date (never in the plain look) |
 | Calendar file | Offer "Add to calendar" (.ics) |
-| Contact page / Name of the form field | Target of the link "Enquire about this date" and the form field it fills with the name and date of the event (default `your-subject`). Switched on per event under "Details". In Contact Form 7 the field needs `default:get`, e.g. `[text your-subject default:get]` |
 | Structured data | Output schema.org JSON-LD on event pages |
-| Repeat ahead (months) | How far ahead dates of rules without an end are created |
+| Background | White as the look defines it, none (the page shows through) or a colour of your own |
+| Text | Text colour; when not set, black or white to suit the background, or the colour of the page when there is no background |
+| Accent colour | Calendar sheets, buttons and the banner on event pages; when not set, the accent colour under "Display" |
+| Links | Colour of links in the box; the text colour when not set |
+| Frame | Border and shadow around the box |
+
+Background, text and frame apply to the looks Card and Banner. The block "Event Details" does not follow these settings; it has its own look and colours in the block sidebar.
+
+**Pages and links**
+
+| Setting | Meaning |
+| --- | --- |
 | Events page | Target of the days in the small calendar |
 | Address of events / locations | URL base of event and location pages |
 | Location pages | Give locations their own public page |
-| Roles | Roles that may manage events besides administrators |
-| Delete data | Remove all data when the plugin is deleted |
+| Contact page / Name of the form field | Target of the link "Enquire about this date" and the form field it fills with the name and date of the event (default `your-subject`). Switched on per event under "Details". In Contact Form 7 the field needs `default:get`, e.g. `[text your-subject default:get]` |
 
 Components can also be fixed for a site in `wp-config.php`; the switch is then locked on the settings page:
 
@@ -226,6 +251,8 @@ These custom properties adjust the looks; set them on `.rmd-eo`:
 | `--rmd-eo-radius` | Corner radius |
 
 Events carry `--rmd-eo-event-color` when their category has a colour.
+
+The box on the page of an event also carries `rmd-eo-event--page` and, depending on the settings, `rmd-eo-event--no-badge`, `rmd-eo-event--no-frame` and `rmd-eo-event--no-surface`. Colours chosen under **Settings → Event page** are set on `.rmd-eo.rmd-eo-event--page`; leave them empty there to set the properties in your stylesheet.
 
 ```css
 .rmd-eo {

@@ -4,7 +4,7 @@ Tags: events, calendar, market, recurring events, block
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.6.0
+Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,10 @@ Yes. Lists carry the end time of each date, and a small script hides dates that 
 Under Events → Settings → Components, or fixed in `wp-config.php`: `define( 'RMD_EO_MODULES', [ 'markets' => false, 'calendar' => true ] );`.
 
 == Changelog ==
+
+= 0.7.0 =
+* Settings for the event page: background of the box (white, none or your own colour), text, accent and link colour, border and shadow on or off, calendar sheets before the dates on or off.
+* The settings page has the tabs General, Display, Event page and Pages and links.
 
 = 0.6.0 =
 * Contact link per date: an event can show "Enquire about this date" at each upcoming date. It opens the contact page from the settings and fills a form field of your choice (default your-subject) with the name and date of the event.

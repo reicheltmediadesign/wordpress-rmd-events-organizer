@@ -27,6 +27,9 @@ final class Settings {
 	public const CALENDAR_STYLES = [ 'default', 'tiles', 'plain' ];
 	public const EVENT_STYLES    = [ 'default', 'banner', 'plain' ];
 
+	/** Background of the box on event pages that lets the page show through. */
+	public const TRANSPARENT = 'transparent';
+
 	public static function defaults(): array {
 		return [
 			'modules'             => [
@@ -57,6 +60,14 @@ final class Settings {
 				'show_end_time'   => true,
 				'structured_data' => true,
 				'ics'             => true,
+			],
+			'single'              => [
+				'badge'      => true,
+				'frame'      => true,
+				'background' => '',
+				'text'       => '',
+				'accent'     => '',
+				'link'       => '',
 			],
 			'calendar'            => [
 				'horizon_months' => 24,
@@ -95,7 +106,13 @@ final class Settings {
 		if ( ! in_array( $result['display']['single_style'], self::EVENT_STYLES, true ) ) {
 			$result['display']['single_style'] = self::EVENT_STYLES[0];
 		}
-		$result['display']['accent']          = self::hex_color( $result['display']['accent'] );
+		$result['display']['accent'] = self::hex_color( $result['display']['accent'] );
+		if ( self::TRANSPARENT !== $result['single']['background'] ) {
+			$result['single']['background'] = self::hex_color( $result['single']['background'] );
+		}
+		foreach ( [ 'text', 'accent', 'link' ] as $color_key ) {
+			$result['single'][ $color_key ] = self::hex_color( $result['single'][ $color_key ] );
+		}
 		$result['calendar']['horizon_months'] = max( self::MIN_HORIZON, min( self::MAX_HORIZON, $result['calendar']['horizon_months'] ) );
 		foreach ( [ 'event_slug', 'location_slug' ] as $slug_key ) {
 			$slug                              = self::slug( $result['permalinks'][ $slug_key ] );
@@ -162,6 +179,37 @@ final class Settings {
 			$luminance += $weight * ( $channel <= 0.04045 ? $channel / 12.92 : ( ( $channel + 0.055 ) / 1.055 ) ** 2.4 );
 		}
 		return $luminance > 0.4 ? '#000000' : '#ffffff';
+	}
+
+	/**
+	 * Custom properties for the box on event pages, as CSS declarations
+	 * ("--rmd-eo-surface:#000;…"); '' when no colour is set.
+	 *
+	 * @param array $single The group "single" of the settings.
+	 */
+	public static function event_page_css( array $single ): string {
+		$background = (string) ( $single['background'] ?? '' );
+		$text       = self::hex_color( (string) ( $single['text'] ?? '' ) );
+		$accent     = self::hex_color( (string) ( $single['accent'] ?? '' ) );
+		$link       = self::hex_color( (string) ( $single['link'] ?? '' ) );
+		$css        = '';
+
+		if ( self::TRANSPARENT === $background ) {
+			// Without a background of its own the box takes the text colour of the page.
+			$css .= '--rmd-eo-surface:transparent;--rmd-eo-on-surface:' . ( '' !== $text ? $text : 'inherit' ) . ';';
+		} elseif ( '' !== self::hex_color( $background ) ) {
+			$background = self::hex_color( $background );
+			$css       .= '--rmd-eo-surface:' . $background . ';--rmd-eo-on-surface:' . ( '' !== $text ? $text : self::contrast_color( $background ) ) . ';';
+		} elseif ( '' !== $text ) {
+			$css .= '--rmd-eo-on-surface:' . $text . ';';
+		}
+		if ( '' !== $accent ) {
+			$css .= '--rmd-eo-accent:' . $accent . ';--rmd-eo-on-accent:' . self::contrast_color( $accent ) . ';';
+		}
+		if ( '' !== $link ) {
+			$css .= '--rmd-eo-link:' . $link . ';';
+		}
+		return $css;
 	}
 
 	/**

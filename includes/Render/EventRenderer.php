@@ -27,7 +27,9 @@ final class EventRenderer {
 
 	/**
 	 * @param array $args class, title (bool): also print the event title as a link,
-	 *                    style (one of Domain\Settings::EVENT_STYLES; default: the setting for event pages).
+	 *                    style (one of Domain\Settings::EVENT_STYLES; default: the setting for event pages),
+	 *                    page (bool): the box of the event page, which follows the settings
+	 *                    for it (calendar sheet, frame, colours).
 	 */
 	public static function render( int $event_id, array $args = [] ): string {
 		$post = get_post( $event_id );
@@ -39,6 +41,22 @@ final class EventRenderer {
 		$kind    = EventRepository::kind( $event_id );
 		$details = EventRepository::details( $event_id );
 		$html    = '';
+		$classes = [];
+		$badge   = true;
+		if ( ! empty( $args['page'] ) ) {
+			$single    = (array) Settings::get( 'single', [] );
+			$badge     = ! empty( $single['badge'] );
+			$classes[] = 'rmd-eo-event--page';
+			if ( ! $badge ) {
+				$classes[] = 'rmd-eo-event--no-badge';
+			}
+			if ( empty( $single['frame'] ) ) {
+				$classes[] = 'rmd-eo-event--no-frame';
+			}
+			if ( SettingsData::TRANSPARENT === ( $single['background'] ?? '' ) ) {
+				$classes[] = 'rmd-eo-event--no-surface';
+			}
+		}
 
 		if ( ! empty( $args['title'] ) ) {
 			$html .= sprintf( '<p class="rmd-eo-event__title"><a href="%s">%s</a></p>', esc_url( (string) get_permalink( $post ) ), esc_html( get_the_title( $post ) ) );
@@ -49,7 +67,7 @@ final class EventRenderer {
 			$html .= '<p class="rmd-eo-event__status">' . esc_html__( 'We are not taking part in this market.', 'rmd-events-organizer' ) . '</p>';
 		}
 
-		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ) );
+		$html .= self::dates( $event_id, ! empty( $details['contact'] ) ? self::contact_page() : '', html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ), $badge );
 		$html .= self::location( EventRepository::location_id( $event_id ), Kinds::MARKET === $kind ? $details : [] );
 		$html .= self::facts( $details );
 
@@ -60,7 +78,7 @@ final class EventRenderer {
 		$style = SettingsData::style( '' !== $style ? $style : (string) ( ( (array) Settings::get( 'display', [] ) )['single_style'] ?? '' ), SettingsData::EVENT_STYLES );
 		return sprintf(
 			'<div class="%s">%s</div>',
-			esc_attr( trim( 'rmd-eo rmd-eo-event rmd-eo-event--' . $kind . ' rmd-eo-event--' . $style . ' ' . ( $args['class'] ?? '' ) ) ),
+			esc_attr( trim( 'rmd-eo rmd-eo-event rmd-eo-event--' . $kind . ' rmd-eo-event--' . $style . ' ' . implode( ' ', $classes ) . ' ' . ( $args['class'] ?? '' ) ) ),
 			$html
 		);
 	}
@@ -79,8 +97,9 @@ final class EventRenderer {
 	/**
 	 * @param string $contact_url Address of the contact page, '' for no contact links.
 	 * @param string $title       Plain title of the event, for the contact links.
+	 * @param bool   $badge       Whether each date gets a calendar sheet.
 	 */
-	private static function dates( int $event_id, string $contact_url = '', string $title = '' ): string {
+	private static function dates( int $event_id, string $contact_url = '', string $title = '', bool $badge = true ): string {
 		$upcoming = OccurrenceQuery::find(
 			[
 				'event_id' => $event_id,
@@ -112,7 +131,9 @@ final class EventRenderer {
 		$html    .= '<ul class="rmd-eo-event__date-list"' . ( $ended ? '' : ' data-rmd-eo-upcoming' ) . '>';
 		foreach ( $items as $occurrence ) {
 			$html .= sprintf( '<li class="rmd-eo-event__date%s" data-end="%d">', $occurrence['cancelled'] ? ' is-cancelled' : ( $occurrence['withdrawn'] ? ' is-withdrawn' : '' ), (int) $occurrence['end_ts'] );
-			$html .= '<span class="rmd-eo-event__badge rmd-eo-item__badge" aria-hidden="true">' . ListRenderer::badge( (string) $occurrence['start_date'] ) . '</span>';
+			if ( $badge ) {
+				$html .= '<span class="rmd-eo-event__badge rmd-eo-item__badge" aria-hidden="true">' . ListRenderer::badge( (string) $occurrence['start_date'] ) . '</span>';
+			}
 			$html .= '<span class="rmd-eo-event__date-text"><span class="rmd-eo-event__when">' . esc_html( Formatter::when( $occurrence ) ) . '</span>';
 			if ( $occurrence['cancelled'] ) {
 				$html .= ' <span class="rmd-eo-event__cancelled">' . esc_html__( 'Cancelled', 'rmd-events-organizer' ) . '</span>';

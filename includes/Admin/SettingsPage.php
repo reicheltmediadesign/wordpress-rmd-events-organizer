@@ -21,6 +21,9 @@ final class SettingsPage {
 	public const SLUG = 'rmd-eo-settings';
 	public const CAP  = 'manage_options';
 
+	/** @var array<string, string> Section => tab it is shown on. */
+	private static array $section_tabs = [];
+
 	public static function init(): void {
 		add_action( 'admin_menu', [ self::class, 'menu' ] );
 		add_action( 'admin_init', [ self::class, 'fields' ] );
@@ -53,17 +56,46 @@ final class SettingsPage {
 		return admin_url( 'edit.php?post_type=' . PostTypes::EVENT . '&page=' . self::SLUG );
 	}
 
-	public static function fields(): void {
-		$page = self::SLUG;
+	/**
+	 * @return array<string, string> Tab => label; the first one is shown by default.
+	 */
+	public static function tabs(): array {
+		return [
+			'general' => __( 'General', 'rmd-events-organizer' ),
+			'display' => __( 'Display', 'rmd-events-organizer' ),
+			'event'   => __( 'Event page', 'rmd-events-organizer' ),
+			'pages'   => __( 'Pages and links', 'rmd-events-organizer' ),
+		];
+	}
 
-		add_settings_section( 'modules', __( 'Components', 'rmd-events-organizer' ), [ self::class, 'modules_intro' ], $page );
+	public static function fields(): void {
+		self::section( 'modules', __( 'Components', 'rmd-events-organizer' ), [ self::class, 'modules_intro' ], 'general' );
 		self::field( 'modules.locations', __( 'Locations', 'rmd-events-organizer' ), 'modules', 'module', [ 'checkbox_label' => __( 'Manage locations with an address and assign them to events', 'rmd-events-organizer' ) ] );
 		self::field( 'modules.markets', __( 'Market dates', 'rmd-events-organizer' ), 'modules', 'module', [ 'checkbox_label' => __( 'Enter markets where the business has a stall and list them separately', 'rmd-events-organizer' ) ] );
 		self::field( 'modules.calendar', __( 'Calendar', 'rmd-events-organizer' ), 'modules', 'module', [ 'checkbox_label' => __( 'Month calendar and small calendar as block and shortcode', 'rmd-events-organizer' ) ] );
 
 		self::field( 'modules.migration', __( 'Import', 'rmd-events-organizer' ), 'modules', 'module', [ 'checkbox_label' => __( 'Import events from Events Manager (adds the menu item “Events Manager”)', 'rmd-events-organizer' ) ] );
 
-		add_settings_section( 'display', __( 'Display', 'rmd-events-organizer' ), '__return_empty_string', $page );
+		self::section( 'repeat', __( 'Repeating events', 'rmd-events-organizer' ), '__return_empty_string', 'general' );
+		self::field(
+			'calendar.horizon_months',
+			__( 'Repeat ahead (months)', 'rmd-events-organizer' ),
+			'repeat',
+			'number',
+			[
+				'min'         => SettingsData::MIN_HORIZON,
+				'max'         => SettingsData::MAX_HORIZON,
+				'description' => __( 'How far into the future dates of repeating events without an end are created.', 'rmd-events-organizer' ),
+			]
+		);
+
+		self::section( 'access', __( 'Access', 'rmd-events-organizer' ), [ self::class, 'access_intro' ], 'general' );
+		self::field( 'roles', __( 'Roles that may manage events', 'rmd-events-organizer' ), 'access', 'roles' );
+
+		self::section( 'danger', __( 'Uninstall', 'rmd-events-organizer' ), '__return_empty_string', 'general' );
+		self::field( 'delete_on_uninstall', __( 'Delete data', 'rmd-events-organizer' ), 'danger', 'checkbox', [ 'checkbox_label' => __( 'Delete all events, locations, categories and settings when the plugin is deleted', 'rmd-events-organizer' ) ] );
+
+		self::section( 'display', __( 'Lists and calendars', 'rmd-events-organizer' ), [ self::class, 'display_intro' ], 'display' );
 		self::field(
 			'display.list_limit',
 			__( 'Dates per list', 'rmd-events-organizer' ),
@@ -76,11 +108,14 @@ final class SettingsPage {
 			]
 		);
 		self::field( 'display.show_end_time', __( 'End time', 'rmd-events-organizer' ), 'display', 'checkbox', [ 'checkbox_label' => __( 'Show the end time of events', 'rmd-events-organizer' ) ] );
-		self::field( 'display.single_details', __( 'Event page', 'rmd-events-organizer' ), 'display', 'checkbox', [ 'checkbox_label' => __( 'Show dates, location and details above the description automatically', 'rmd-events-organizer' ) ] );
+		self::field( 'display.accent', __( 'Accent colour', 'rmd-events-organizer' ), 'display', 'color', [ 'description' => __( 'Colour of calendar sheets, marked days and buttons. Without your own colour a dark grey is used. Events of a category with its own colour keep that one.', 'rmd-events-organizer' ) ] );
+
+		self::section( 'single', __( 'Content', 'rmd-events-organizer' ), [ self::class, 'single_intro' ], 'event' );
+		self::field( 'display.single_details', __( 'Dates and details', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Show dates, location and details above the description automatically', 'rmd-events-organizer' ) ] );
 		self::field(
 			'display.single_style',
-			__( 'Look of the event page', 'rmd-events-organizer' ),
-			'display',
+			__( 'Look', 'rmd-events-organizer' ),
+			'single',
 			'select',
 			[
 				'options'     => [
@@ -88,31 +123,54 @@ final class SettingsPage {
 					'banner'  => __( 'Banner', 'rmd-events-organizer' ),
 					'plain'   => __( 'Plain', 'rmd-events-organizer' ),
 				],
-				'description' => __( 'Lists, calendars and the “Event Details” block have their own choice under “Styles” in the block sidebar. “Plain” leaves the look to the theme.', 'rmd-events-organizer' ),
+				'description' => __( 'Card: dates and location side by side in a box. Banner: the dates on the accent colour. Plain: text only, the look is left to the theme.', 'rmd-events-organizer' ),
 			]
 		);
-		self::field( 'display.accent', __( 'Accent colour', 'rmd-events-organizer' ), 'display', 'color', [ 'description' => __( 'Colour of calendar sheets, marked days and buttons. Without your own colour a dark grey is used. Events of a category with its own colour keep that one.', 'rmd-events-organizer' ) ] );
-		self::field( 'display.ics', __( 'Calendar file', 'rmd-events-organizer' ), 'display', 'checkbox', [ 'checkbox_label' => __( 'Offer “Add to calendar” (.ics) for upcoming dates', 'rmd-events-organizer' ) ] );
-		self::field( 'display.structured_data', __( 'Structured data', 'rmd-events-organizer' ), 'display', 'checkbox', [ 'checkbox_label' => __( 'Describe events for search engines (schema.org JSON-LD)', 'rmd-events-organizer' ) ] );
 		self::field(
-			'calendar.horizon_months',
-			__( 'Repeat ahead (months)', 'rmd-events-organizer' ),
-			'display',
-			'number',
+			'single.badge',
+			__( 'Calendar sheet', 'rmd-events-organizer' ),
+			'single',
+			'checkbox',
 			[
-				'min'         => SettingsData::MIN_HORIZON,
-				'max'         => SettingsData::MAX_HORIZON,
-				'description' => __( 'How far into the future dates of repeating events without an end are created.', 'rmd-events-organizer' ),
+				'checkbox_label' => __( 'Show a calendar sheet before each date', 'rmd-events-organizer' ),
+				'description'    => __( 'The plain look never shows calendar sheets.', 'rmd-events-organizer' ),
 			]
 		);
+		self::field( 'display.ics', __( 'Calendar file', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Offer “Add to calendar” (.ics) for upcoming dates', 'rmd-events-organizer' ) ] );
+		self::field( 'display.structured_data', __( 'Structured data', 'rmd-events-organizer' ), 'single', 'checkbox', [ 'checkbox_label' => __( 'Describe events for search engines (schema.org JSON-LD)', 'rmd-events-organizer' ) ] );
 
-		add_settings_section( 'pages', __( 'Pages and addresses', 'rmd-events-organizer' ), [ self::class, 'pages_intro' ], $page );
+		self::section( 'single_colors', __( 'Colours and frame', 'rmd-events-organizer' ), [ self::class, 'single_colors_intro' ], 'event' );
+		self::field( 'single.background', __( 'Background', 'rmd-events-organizer' ), 'single_colors', 'background', [ 'description' => __( '“No background” lets the background of the page show through; the text then takes the colour of the page unless you choose one below.', 'rmd-events-organizer' ) ] );
+		self::field(
+			'single.text',
+			__( 'Text', 'rmd-events-organizer' ),
+			'single_colors',
+			'color',
+			[
+				'picker'      => '#1d2327',
+				'description' => __( 'Without your own colour: black or white, whichever is easier to read on the background.', 'rmd-events-organizer' ),
+			]
+		);
+		self::field( 'single.accent', __( 'Accent colour', 'rmd-events-organizer' ), 'single_colors', 'color', [ 'description' => __( 'Calendar sheets, buttons and the banner. Without your own colour the accent colour under “Display” is used.', 'rmd-events-organizer' ) ] );
+		self::field(
+			'single.link',
+			__( 'Links', 'rmd-events-organizer' ),
+			'single_colors',
+			'color',
+			[
+				'picker'      => '#2271b1',
+				'description' => __( 'Without your own colour links take the text colour.', 'rmd-events-organizer' ),
+			]
+		);
+		self::field( 'single.frame', __( 'Frame', 'rmd-events-organizer' ), 'single_colors', 'checkbox', [ 'checkbox_label' => __( 'Draw a border and a shadow around the box', 'rmd-events-organizer' ) ] );
+
+		self::section( 'pages', __( 'Pages and addresses', 'rmd-events-organizer' ), [ self::class, 'pages_intro' ], 'pages' );
 		self::field( 'pages.events', __( 'Events page', 'rmd-events-organizer' ), 'pages', 'page', [ 'description' => __( 'The page that shows the events list. Days in the small calendar link to it.', 'rmd-events-organizer' ) ] );
 		self::field( 'permalinks.event_slug', __( 'Address of events', 'rmd-events-organizer' ), 'pages', 'slug' );
 		self::field( 'permalinks.location_public', __( 'Location pages', 'rmd-events-organizer' ), 'pages', 'checkbox', [ 'checkbox_label' => __( 'Locations have their own public page', 'rmd-events-organizer' ) ] );
 		self::field( 'permalinks.location_slug', __( 'Address of locations', 'rmd-events-organizer' ), 'pages', 'slug' );
 
-		add_settings_section( 'contact', __( 'Contact link', 'rmd-events-organizer' ), [ self::class, 'contact_intro' ], $page );
+		self::section( 'contact', __( 'Contact link', 'rmd-events-organizer' ), [ self::class, 'contact_intro' ], 'pages' );
 		self::field( 'pages.contact', __( 'Contact page', 'rmd-events-organizer' ), 'contact', 'page', [ 'description' => __( 'The page with your contact form. Without a page no contact links are shown.', 'rmd-events-organizer' ) ] );
 		self::field(
 			'contact.field',
@@ -124,12 +182,18 @@ final class SettingsPage {
 				'description' => sprintf( __( 'The field that receives the name and date of the event. The form has to accept values from the address of the page; in Contact Form 7 add “default:get” to the field, for example %s.', 'rmd-events-organizer' ), '[text your-subject default:get]' ),
 			]
 		);
+	}
 
-		add_settings_section( 'access', __( 'Access', 'rmd-events-organizer' ), [ self::class, 'access_intro' ], $page );
-		self::field( 'roles', __( 'Roles that may manage events', 'rmd-events-organizer' ), 'access', 'roles' );
+	public static function display_intro(): void {
+		echo '<p>' . esc_html__( 'Each list and calendar has its own look under “Styles” in the block sidebar. The page of a single event has its own tab here.', 'rmd-events-organizer' ) . '</p>';
+	}
 
-		add_settings_section( 'danger', __( 'Uninstall', 'rmd-events-organizer' ), '__return_empty_string', $page );
-		self::field( 'delete_on_uninstall', __( 'Delete data', 'rmd-events-organizer' ), 'danger', 'checkbox', [ 'checkbox_label' => __( 'Delete all events, locations, categories and settings when the plugin is deleted', 'rmd-events-organizer' ) ] );
+	public static function single_intro(): void {
+		echo '<p>' . esc_html__( 'The box with dates, location and details on the page of an event. The block “Event Details” is set up in the editor instead: look under “Styles”, colours in the block sidebar.', 'rmd-events-organizer' ) . '</p>';
+	}
+
+	public static function single_colors_intro(): void {
+		echo '<p>' . esc_html__( 'Fit the box to your theme. Every colour is optional. Background, text and frame apply to the looks “Card” and “Banner”.', 'rmd-events-organizer' ) . '</p>';
 	}
 
 	public static function modules_intro(): void {
@@ -157,11 +221,41 @@ final class SettingsPage {
 			add_settings_error( Settings::OPTION, 'rmd_eo_saved', __( 'Settings saved.', 'rmd-events-organizer' ), 'success' );
 		}
 		settings_errors( Settings::OPTION );
+
+		$tabs    = self::tabs();
+		$current = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only selects the tab to show.
+		$current = isset( $tabs[ $current ] ) ? $current : (string) array_key_first( $tabs );
+		echo '<nav class="nav-tab-wrapper">';
+		foreach ( $tabs as $tab => $label ) {
+			printf(
+				'<a class="nav-tab%s" href="%s"%s>%s</a>',
+				$tab === $current ? ' nav-tab-active' : '',
+				esc_url( add_query_arg( 'tab', $tab, self::url() ) ),
+				$tab === $current ? ' aria-current="page"' : '',
+				esc_html( $label )
+			);
+		}
+		echo '</nav>';
+
+		// Each tab posts only its own fields; Settings::sanitize() keeps the rest.
 		echo '<form method="post" action="options.php">';
 		settings_fields( Settings::GROUP );
-		do_settings_sections( self::SLUG );
+		do_settings_sections( self::page( $current ) );
 		submit_button();
 		echo '</form></div>';
+	}
+
+	/** Settings API page of a tab. */
+	private static function page( string $tab ): string {
+		return self::SLUG . '-' . $tab;
+	}
+
+	/**
+	 * @param callable $intro Prints the text below the heading.
+	 */
+	private static function section( string $id, string $title, $intro, string $tab ): void {
+		self::$section_tabs[ $id ] = $tab;
+		add_settings_section( $id, $title, $intro, self::page( $tab ) );
 	}
 
 	private static function field( string $key, string $label, string $section, string $type, array $args = [] ): void {
@@ -169,7 +263,7 @@ final class SettingsPage {
 			$key,
 			$label,
 			[ self::class, 'render_field' ],
-			self::SLUG,
+			self::page( self::$section_tabs[ $section ] ),
 			$section,
 			[
 				'key'       => $key,
@@ -227,8 +321,31 @@ final class SettingsPage {
 					'<input type="color" id="%s" name="%s" value="%s" %s>',
 					esc_attr( $id ),
 					esc_attr( $name ),
-					esc_attr( '' !== (string) $value ? (string) $value : '#3a7bd5' ),
+					esc_attr( '' !== (string) $value ? (string) $value : (string) ( $args['picker'] ?? '#3a7bd5' ) ),
 					disabled( '' === (string) $value, true, false )
+				);
+				break;
+
+			case 'background':
+				// The colour field follows the list and wins when it is enabled; "custom" alone is no valid value.
+				$mode = in_array( (string) $value, [ '', SettingsData::TRANSPARENT ], true ) ? (string) $value : 'custom';
+				printf( '<select id="%s" name="%s" onchange="this.nextElementSibling.disabled = \'custom\' !== this.value">', esc_attr( $id ), esc_attr( $name ) );
+				foreach (
+					[
+						''                        => __( 'As the look defines it (white)', 'rmd-events-organizer' ),
+						SettingsData::TRANSPARENT => __( 'No background', 'rmd-events-organizer' ),
+						'custom'                  => __( 'My own colour', 'rmd-events-organizer' ),
+					] as $option => $label
+				) {
+					printf( '<option value="%s" %s>%s</option>', esc_attr( $option ), selected( $mode, $option, false ), esc_html( $label ) );
+				}
+				echo '</select> ';
+				printf(
+					'<input type="color" name="%s" value="%s" aria-label="%s" %s>',
+					esc_attr( $name ),
+					esc_attr( 'custom' === $mode ? (string) $value : '#ffffff' ),
+					esc_attr__( 'Background colour', 'rmd-events-organizer' ),
+					disabled( 'custom' !== $mode, true, false )
 				);
 				break;
 

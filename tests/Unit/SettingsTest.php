@@ -47,4 +47,56 @@ final class SettingsTest extends TestCase {
 		self::assertTrue( $validator->normalize_details( [ 'contact' => true ], Kinds::MARKET )['data']['contact'] );
 		self::assertTrue( $validator->normalize_details( [ 'contact' => '1' ], Kinds::EVENT )['data']['contact'] );
 	}
+
+	public function test_event_page_settings_are_parsed(): void {
+		$defaults = Settings::parse( [] )['single'];
+		self::assertTrue( $defaults['badge'] );
+		self::assertTrue( $defaults['frame'] );
+		self::assertSame( '', $defaults['background'] );
+
+		$parsed = Settings::parse(
+			[
+				'single' => [
+					'badge'      => '0',
+					'frame'      => '0',
+					'background' => 'transparent',
+					'text'       => '#FFF',
+					'accent'     => 'red',
+					'link'       => '#FCE5A8',
+				],
+			]
+		)['single'];
+		self::assertFalse( $parsed['badge'] );
+		self::assertFalse( $parsed['frame'] );
+		self::assertSame( Settings::TRANSPARENT, $parsed['background'] );
+		self::assertSame( '#ffffff', $parsed['text'] );
+		self::assertSame( '', $parsed['accent'] );
+		self::assertSame( '#fce5a8', $parsed['link'] );
+
+		self::assertSame( '', Settings::parse( [ 'single' => [ 'background' => 'custom' ] ] )['single']['background'] );
+		self::assertSame( '#412e1b', Settings::parse( [ 'single' => [ 'background' => '#412E1B' ] ] )['single']['background'] );
+	}
+
+	public function test_event_page_css_is_empty_without_colours(): void {
+		self::assertSame( '', Settings::event_page_css( Settings::defaults()['single'] ) );
+	}
+
+	public function test_event_page_css_picks_readable_text_for_a_background(): void {
+		self::assertSame( '--rmd-eo-surface:#412e1b;--rmd-eo-on-surface:#ffffff;', Settings::event_page_css( [ 'background' => '#412e1b' ] ) );
+		self::assertSame( '--rmd-eo-surface:#fce5a8;--rmd-eo-on-surface:#000000;', Settings::event_page_css( [ 'background' => '#fce5a8' ] ) );
+		self::assertSame( '--rmd-eo-surface:#412e1b;--rmd-eo-on-surface:#fce5a8;', Settings::event_page_css( [ 'background' => '#412e1b', 'text' => '#fce5a8' ] ) );
+	}
+
+	public function test_event_page_css_without_background_follows_the_page(): void {
+		self::assertSame( '--rmd-eo-surface:transparent;--rmd-eo-on-surface:inherit;', Settings::event_page_css( [ 'background' => 'transparent' ] ) );
+		self::assertSame( '--rmd-eo-surface:transparent;--rmd-eo-on-surface:#ffffff;', Settings::event_page_css( [ 'background' => 'transparent', 'text' => '#ffffff' ] ) );
+	}
+
+	public function test_event_page_css_sets_accent_and_links(): void {
+		self::assertSame(
+			'--rmd-eo-on-surface:#222222;--rmd-eo-accent:#fce5a8;--rmd-eo-on-accent:#000000;--rmd-eo-link:#aa0000;',
+			Settings::event_page_css( [ 'text' => '#222222', 'accent' => '#fce5a8', 'link' => '#aa0000' ] )
+		);
+		self::assertSame( '', Settings::event_page_css( [ 'background' => 'url(x)', 'link' => 'javascript:1' ] ), 'Only colours reach the stylesheet.' );
+	}
 }

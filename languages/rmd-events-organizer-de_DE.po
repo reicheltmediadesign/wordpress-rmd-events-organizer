@@ -1798,9 +1798,6 @@ msgctxt "block style label"
 msgid "Banner"
 msgstr "Banner"
 
-msgid "Look of the event page"
-msgstr "Darstellung der Veranstaltungsseite"
-
 msgid "Card"
 msgstr "Karte"
 
@@ -1822,8 +1819,8 @@ msgstr "Farbe der Kalenderblätter, markierten Tage und Schaltflächen. Ohne eig
 msgid "Use my own colour"
 msgstr "Eigene Farbe verwenden"
 
-msgid "Each block comes in several looks. Select the block and choose one under “Styles” in the sidebar. “Plain” leaves the look to the theme. The page of a single event takes its look and the accent colour from the settings."
-msgstr "Jeder Block hat mehrere Darstellungen. Wählen Sie den Block aus und entscheiden Sie sich unter „Stile“ in der Seitenleiste für eine. „Schlicht“ überlässt die Gestaltung dem Theme. Die Seite einer einzelnen Veranstaltung übernimmt Darstellung und Akzentfarbe aus den Einstellungen."
+msgid "Each block comes in several looks. Select the block and choose one under “Styles” in the sidebar. “Plain” leaves the look to the theme. The page of a single event is set up under “Settings → Event page”: look, calendar sheets, colours and frame."
+msgstr "Jeder Block hat mehrere Darstellungen. Wählen Sie den Block aus und entscheiden Sie sich unter „Stile“ in der Seitenleiste für eine. „Schlicht“ überlässt die Gestaltung dem Theme. Die Seite einer einzelnen Veranstaltung richten Sie unter „Einstellungen → Veranstaltungsseite“ ein: Darstellung, Kalenderblätter, Farben und Rahmen."
 
 msgid "Look: default, cards or plain. The calendar knows default, tiles and plain, [rmd_event] default, banner and plain."
 msgstr "Darstellung: default, cards oder plain. Der Kalender kennt default, tiles und plain, [rmd_event] default, banner und plain."
@@ -2029,3 +2026,78 @@ msgstr "Setzen Sie unter „Details“ den Haken bei „‚Anfrage zu diesem Ter
 msgctxt "event and date in the contact form"
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Pages and links"
+msgstr "Seiten und Links"
+
+msgid "Repeating events"
+msgstr "Wiederkehrende Veranstaltungen"
+
+msgid "Lists and calendars"
+msgstr "Listen und Kalender"
+
+msgid "Dates and details"
+msgstr "Termine und Details"
+
+msgid "Look"
+msgstr "Darstellung"
+
+msgid "Card: dates and location side by side in a box. Banner: the dates on the accent colour. Plain: text only, the look is left to the theme."
+msgstr "Karte: Termine und Ort nebeneinander in einem Kasten. Banner: die Termine auf der Akzentfarbe. Schlicht: nur Text, die Gestaltung bleibt dem Theme überlassen."
+
+msgid "Show a calendar sheet before each date"
+msgstr "Vor jedem Termin ein Kalenderblatt zeigen"
+
+msgid "The plain look never shows calendar sheets."
+msgstr "Die Darstellung „Schlicht“ zeigt nie Kalenderblätter."
+
+msgid "Colours and frame"
+msgstr "Farben und Rahmen"
+
+msgid "Background"
+msgstr "Hintergrund"
+
+msgid "“No background” lets the background of the page show through; the text then takes the colour of the page unless you choose one below."
+msgstr "„Kein Hintergrund“ lässt den Hintergrund der Seite durchscheinen; der Text übernimmt dann die Farbe der Seite, sofern Sie unten keine wählen."
+
+msgid "Without your own colour: black or white, whichever is easier to read on the background."
+msgstr "Ohne eigene Farbe: Schwarz oder Weiß, je nachdem, was auf dem Hintergrund besser lesbar ist."
+
+msgid "Calendar sheets, buttons and the banner. Without your own colour the accent colour under “Display” is used."
+msgstr "Kalenderblätter, Schaltflächen und das Banner. Ohne eigene Farbe gilt die Akzentfarbe unter „Darstellung“."
+
+msgid "Links"
+msgstr "Links"
+
+msgid "Without your own colour links take the text colour."
+msgstr "Ohne eigene Farbe übernehmen Links die Textfarbe."
+
+msgid "Frame"
+msgstr "Rahmen"
+
+msgid "Draw a border and a shadow around the box"
+msgstr "Rahmen und Schatten um den Kasten zeichnen"
+
+msgid "Each list and calendar has its own look under “Styles” in the block sidebar. The page of a single event has its own tab here."
+msgstr "Jede Liste und jeder Kalender hat eine eigene Darstellung unter „Stile“ in der Block-Seitenleiste. Die Seite einer einzelnen Veranstaltung hat hier einen eigenen Reiter."
+
+msgid "The box with dates, location and details on the page of an event. The block “Event Details” is set up in the editor instead: look under “Styles”, colours in the block sidebar."
+msgstr "Der Kasten mit Terminen, Ort und Details auf der Seite einer Veranstaltung. Den Block „Veranstaltungsdetails“ richten Sie stattdessen im Editor ein: Darstellung unter „Stile“, Farben in der Block-Seitenleiste."
+
+msgid "Fit the box to your theme. Every colour is optional. Background, text and frame apply to the looks “Card” and “Banner”."
+msgstr "Passen Sie den Kasten an Ihr Theme an. Jede Farbe ist optional. Hintergrund, Text und Rahmen gelten für die Darstellungen „Karte“ und „Banner“."
+
+msgid "As the look defines it (white)"
+msgstr "Wie die Darstellung vorgibt (weiß)"
+
+msgid "My own colour"
+msgstr "Eigene Farbe"
+
+msgid "Background colour"
+msgstr "Hintergrundfarbe"
+
+msgid "No background"
+msgstr "Kein Hintergrund"
